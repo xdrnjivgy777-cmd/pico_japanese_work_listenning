@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="盲听">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22%23000%22%2F%3E%3Cpolygon%20points%3D%2272%2C56%2072%2C124%20128%2C90%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpolygon%20points%3D%2213%2C10%2013%2C22%2023%2C16%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<title>盲听</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#ffffff;--card-bg:#fafafa;
+  --text:#000000;--text2:#666666;--text3:#999999;--text4:#cccccc;
+  --border:#e5e5e5;--border-strong:#000000;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Meiryo",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:manipulation}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);overflow:hidden}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;font-size:inherit;touch-action:manipulation}
+input,textarea,select{font-family:inherit;font-size:16px}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+header .title{font-size:14px;font-weight:600;letter-spacing:3px;color:var(--text)}
+header .hbtn{font-size:13px;color:var(--text);padding:8px 4px;letter-spacing:.5px}
+header .hbtn.dim{color:var(--text2)}
+header .hbtn .badge{display:inline-block;background:var(--text);color:var(--bg);padding:1px 6px;font-size:11px;margin-left:6px;min-width:18px;text-align:center;font-weight:500}
+header .hgroup{display:flex;gap:14px;align-items:center}
+
+main{flex:1;display:flex;flex-direction:column;padding:20px 18px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* Card */
+.card{padding:0;margin-bottom:auto;position:relative;min-height:200px}
+.card .delBtn{position:absolute;top:-4px;right:-4px;font-size:12px;padding:8px;color:var(--text3);letter-spacing:2px}
+.card .delBtn:active{color:var(--text)}
+
+.hint{color:var(--text3);font-size:13px;text-align:center;padding:70px 0 50px;letter-spacing:4px}
+.hint .num{color:var(--text4);font-size:11px;display:block;margin-top:14px;letter-spacing:2px}
+
+.word-main{font-size:40px;font-weight:600;line-height:1.25;letter-spacing:1px;padding-right:40px;word-break:break-all}
+.word-reading{color:var(--text2);font-size:15px;margin-top:10px;letter-spacing:2px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.ja-def{font-size:16px;line-height:1.7;color:var(--text);letter-spacing:.3px}
+.ja-ex-row{display:flex;align-items:flex-start;gap:14px;margin-top:14px}
+.ja-ex{flex:1;font-size:16px;line-height:1.7;color:var(--text);letter-spacing:.3px}
+.ex-play{flex-shrink:0;width:32px;height:32px;border:1px solid var(--text);color:var(--text);font-size:10px;display:flex;align-items:center;justify-content:center;margin-top:4px;letter-spacing:0}
+.ex-play:active{background:var(--text);color:var(--bg)}
+.ex-play.loading{color:transparent;background-image:radial-gradient(circle,var(--text) 2px,transparent 2px);background-size:6px 6px;background-position:center;animation:pulse 1s linear infinite}
+.zh-block{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.zh-def{font-size:12px;color:var(--text3);line-height:1.6;letter-spacing:.3px}
+.zh-ex{font-size:12px;color:var(--text4);line-height:1.6;margin-top:6px;letter-spacing:.3px}
+
+/* Controls */
+.controls{display:flex;flex-direction:column;gap:12px;padding-top:24px;flex-shrink:0}
+.play-wrap{display:flex;justify-content:center;padding:8px 0 12px}
+.play{width:92px;height:92px;background:var(--text);color:var(--bg);font-size:24px;display:flex;align-items:center;justify-content:center;letter-spacing:0;transition:transform .08s ease,background .15s;border-radius:50%}
+.play:active{transform:scale(.94)}
+.play.loading{background:var(--text2);color:transparent;position:relative}
+.play.loading::after{content:"";position:absolute;width:24px;height:24px;border:2px solid var(--bg);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.btn{height:50px;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;letter-spacing:3px;border-radius:0}
+.btn-secondary{background:var(--bg);color:var(--text);border:1px solid var(--text)}
+.btn-secondary:active{background:var(--text);color:var(--bg)}
+.btn-primary{background:var(--text);color:var(--bg)}
+.btn-primary:active{background:var(--text2)}
+.btn[disabled]{opacity:.3;pointer-events:none}
+
+/* Setup overlay */
+.setup-bg{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);overflow-y:auto}
+.setup-bg.open{display:flex}
+.setup-content{margin:auto 0;padding:32px 0;width:100%;max-width:420px;align-self:center}
+.setup-title{font-size:20px;font-weight:600;letter-spacing:4px;margin-bottom:10px}
+.setup-sub{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:32px;letter-spacing:.5px}
+.field{margin-bottom:18px}
+.field-label{font-size:11px;color:var(--text2);letter-spacing:3px;margin-bottom:8px;text-transform:uppercase;font-weight:500}
+.field input[type=text],.field input[type=password]{width:100%;height:48px;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:0 14px;border-radius:0;letter-spacing:.3px}
+.field input:focus{outline:none;border-color:var(--text)}
+.radio-group{display:flex;gap:8px}
+.radio-group label{flex:1;cursor:pointer}
+.radio-group input{display:none}
+.radio-group span{display:flex;align-items:center;justify-content:center;height:48px;border:1px solid var(--border);font-size:14px;letter-spacing:2px}
+.radio-group input:checked+span{border-color:var(--text);background:var(--text);color:var(--bg)}
+.setup-actions{margin-top:24px}
+.setup-actions .btn{width:100%;height:52px;letter-spacing:6px}
+.setup-help{margin-top:20px;font-size:12px;color:var(--text3);line-height:1.7}
+.setup-help code{background:var(--card-bg);padding:2px 6px;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:10;display:none}
+.modal-bg.open{display:flex;flex-direction:column;align-items:stretch}
+.modal{background:var(--bg);margin:auto 0 0;width:100%;height:92%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--text)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.modal-header .mtitle{font-size:14px;font-weight:600;letter-spacing:3px}
+.modal-header .close{color:var(--text);font-size:13px;padding:8px;letter-spacing:1px}
+.modal-body{flex:1;overflow-y:auto;padding:20px 18px;-webkit-overflow-scrolling:touch}
+
+.section-title{font-size:11px;color:var(--text2);letter-spacing:3px;margin:18px 0 10px;text-transform:uppercase;font-weight:500}
+.section-title:first-child{margin-top:0}
+.code{background:var(--card-bg);border:1px solid var(--border);padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-all;line-height:1.6;max-height:240px;overflow-y:auto}
+.help-text{color:var(--text3);font-size:12px;line-height:1.7;margin-top:8px;letter-spacing:.3px}
+.help-text code{background:var(--card-bg);padding:1px 4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--text2)}
+.copy-btn{margin-top:10px;padding:10px 16px;background:var(--bg);color:var(--text);border:1px solid var(--text);font-size:13px;letter-spacing:1px}
+.copy-btn:active{background:var(--text);color:var(--bg)}
+.copy-btn.done{background:var(--text);color:var(--bg)}
+textarea{width:100%;min-height:200px;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.6;resize:vertical;border-radius:0}
+textarea:focus{outline:none;border-color:var(--text)}
+.add-actions{display:flex;gap:10px;margin-top:14px}
+.add-actions .btn{flex:1;height:44px;font-size:13px;letter-spacing:2px}
+.err{color:var(--text);background:var(--card-bg);padding:10px 12px;font-size:12px;margin-top:10px;line-height:1.6;white-space:pre-wrap;border-left:3px solid var(--text)}
+.ok{color:var(--text2);font-size:12px;margin-top:10px;letter-spacing:.5px}
+
+.mlist{display:flex;flex-direction:column}
+.mitem{border-bottom:1px solid var(--border);padding:14px 0;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.mitem .mword{flex:1;min-width:0}
+.mitem .mw{font-size:16px;font-weight:500;letter-spacing:.3px}
+.mitem .mr{font-size:11px;color:var(--text3);margin-top:4px;letter-spacing:.5px}
+.mitem .mrestore{flex-shrink:0;color:var(--text);border:1px solid var(--text);padding:7px 12px;font-size:12px;letter-spacing:1px}
+.mitem .mrestore:active{background:var(--text);color:var(--bg)}
+.empty{text-align:center;color:var(--text3);padding:60px 20px;font-size:13px;line-height:1.9;letter-spacing:.5px}
+
+.confirm{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:none;align-items:center;justify-content:center;padding:32px}
+.confirm.open{display:flex}
+.confirm-box{background:var(--bg);border:1px solid var(--text);padding:24px;max-width:320px;width:100%}
+.confirm-box .ctitle{font-size:14px;font-weight:600;margin-bottom:8px;letter-spacing:2px}
+.confirm-box .cmsg{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px}
+.confirm-actions{display:flex;gap:10px}
+.confirm-actions button{flex:1;height:42px;font-size:13px;letter-spacing:2px}
+.cb-cancel{background:var(--bg);color:var(--text);border:1px solid var(--border)}
+.cb-confirm{background:var(--text);color:var(--bg)}
+
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;font-size:12px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;letter-spacing:.5px;max-width:80%;text-align:center;line-height:1.4}
+.toast.show{opacity:1}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.4}}
+</style>
+</head>
+<body>
+
+<!-- Setup overlay -->
+<div class="setup-bg" id="setup">
+  <div class="setup-content">
+    <div class="setup-title">SETUP</div>
+    <div class="setup-sub">使用 Azure Speech 提供日语发音。<br>所有配置只保存在本机浏览器，不上传任何服务器。</div>
+
+    <div class="field">
+      <div class="field-label">Azure Key</div>
+      <input type="password" id="setupKey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="粘贴 Key 1 或 Key 2">
+    </div>
+
+    <div class="field">
+      <div class="field-label">Region</div>
+      <input type="text" id="setupRegion" value="japaneast" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <div class="field-label">Voice</div>
+      <div class="radio-group">
+        <label><input type="radio" name="setupVoice" value="ja-JP-NanamiNeural" checked><span>女声 Nanami</span></label>
+        <label><input type="radio" name="setupVoice" value="ja-JP-KeitaNeural"><span>男声 Keita</span></label>
+      </div>
+    </div>
+
+    <div class="setup-actions">
+      <button class="btn btn-primary" id="setupSubmit">START</button>
+    </div>
+
+    <div class="setup-help">Key 在 Azure 门户「键和端点」页面点 <code>键的显示</code> 复制。Region 是资源所在区域，你的资源是 <code>japaneast</code>。</div>
+  </div>
+</div>
+
+<header id="header" style="display:none">
+  <button class="hbtn" id="masteredBtn">已掌握<span class="badge" id="masteredCount">0</span></button>
+  <div class="title">盲听</div>
+  <div class="hgroup">
+    <button class="hbtn dim" id="settingsBtn" aria-label="设置">设置</button>
+    <button class="hbtn" id="addBtn">＋</button>
+  </div>
+</header>
+
+<main id="main" style="display:none">
+  <div class="card" id="card">
+    <button class="delBtn" id="delBtn">删除</button>
+    <div id="cardContent">
+      <div class="hint">点下方按钮播放<span class="num" id="poolInfo">— / —</span></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="play-wrap">
+      <button class="play" id="playBtn" aria-label="播放">▶</button>
+    </div>
+    <button class="btn btn-secondary" id="revealBtn">显示释义</button>
+    <button class="btn btn-primary" id="nextBtn">下一个</button>
+  </div>
+</main>
+
+<!-- Add modal -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="mtitle">加词</div>
+      <button class="close" id="addClose">完成</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-title">格式</div>
+      <div class="code">単語 | よみがな | 日本語釈義 | 日本語例文 | 中文释义 | 例文の中文訳</div>
+      <p class="help-text">一行一个词，用半角竖线 <code>|</code> 分隔 6 个字段。以 <code>#</code> 开头的行视为注释。</p>
+
+      <div class="section-title">粘贴单词</div>
+      <textarea id="addInput" placeholder="データ基盤 | データきばん | データを収集・加工・分析するための基盤システム。 | 弊社のデータ基盤を一から構築しました。 | 数据底座 | 我从零搭建了公司的数据底座。"></textarea>
+      <div id="addMsg"></div>
+      <div class="add-actions">
+        <button class="btn btn-secondary" id="addCancel">清空</button>
+        <button class="btn btn-primary" id="addSubmit">添加</button>
+      </div>
+
+      <div class="section-title">AI Prompt</div>
+      <p class="help-text" style="margin-bottom:10px">复制下面 prompt 给 Claude / ChatGPT 让它生成更多词，再粘贴回来。</p>
+      <div class="code" id="aiPromptBlock"></div>
+      <button class="copy-btn" id="copyPrompt">复制 prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mastered modal -->
+<div class="modal-bg" id="masteredModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="mtitle">已掌握</div>
+      <button class="close" id="masteredClose">完成</button>
+    </div>
+    <div class="modal-body">
+      <div id="masteredList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="mtitle">设置</div>
+      <button class="close" id="settingsClose">完成</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-title">Azure</div>
+      <div class="field">
+        <div class="field-label">Key</div>
+        <input type="password" id="setKey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <div class="field-label">Region</div>
+        <input type="text" id="setRegion" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <div class="field-label">Voice</div>
+        <div class="radio-group">
+          <label><input type="radio" name="setVoice" value="ja-JP-NanamiNeural"><span>女声 Nanami</span></label>
+          <label><input type="radio" name="setVoice" value="ja-JP-KeitaNeural"><span>男声 Keita</span></label>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="setSave" style="width:100%;margin-top:8px">保存</button>
+
+      <div class="section-title" style="margin-top:32px">缓存</div>
+      <p class="help-text" style="margin-bottom:10px">本地已下载的音频会缓存在浏览器中（每次播放都先从缓存读取，不重复请求 Azure）。清除后下次播放会重新生成。</p>
+      <button class="btn btn-secondary" id="clearCache" style="width:100%">清除音频缓存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="confirm" id="confirm">
+  <div class="confirm-box">
+    <div class="ctitle" id="confirmTitle">确认</div>
+    <div class="cmsg" id="confirmMsg">将此词移到「已掌握」？</div>
+    <div class="confirm-actions">
+      <button class="cb-cancel" id="confirmCancel">取消</button>
+      <button class="cb-confirm" id="confirmOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ AI Prompt ============
+const AI_PROMPT = `请为一名在日本求职的数据岗（数据分析 / 数据科学 / 数据工程）面试者，生成日语词汇，用于面试和职场场景的"盲听"训练。
+
+主题（请按需替换）：[例如：数据治理 / 机器学习 / 商业增长 等]
+数量：[例如：20 个]
+
+输出格式严格要求：每行一个词，用半角竖线 "|" 分隔 6 个字段，顺序如下：
+
+単語 | よみがな | 日本語釈義 | 日本語例文 | 中文释义 | 例文の中文訳
+
+字段说明：
+1. 単語：日文写法。汉字词写汉字，外来语写片假名，缩写（如 KPI、ETL）保留原样。
+2. よみがな：单词的读音。汉字词用平假名；外来语沿用片假名；缩写写成日语读法（例：KPI→ケーピーアイ、DWH→ディーダブリューエイチ、ARPU→アープー、A/B→エービー）。
+3. 日本語釈義：1 句简洁的日文释义，10〜25 字。
+4. 日本語例文：1 句职场场景例句，自然口语，15〜35 字，使用「ます/です」体或自然敬语。
+5. 中文释义：1〜10 字简短中文译义。
+6. 例文の中文訳：例句的中文翻译。
+
+规则：
+- 直接输出词条行，不要编号、不要 markdown、不要任何说明文字、不要空行。
+- 每行恰好包含 5 个竖线（即 6 个字段）。
+- 同一概念若有片假名 / 汉字 / 缩写多种说法，请各出一条（例：データ分析、分析業務 / LTV、顧客生涯価値）。
+- 优先收录面试官真实会说出口的词，避免书面晦涩词。
+
+示例（直接照抄此格式开始输出）：
+データ基盤 | データきばん | データを収集・加工・分析するための基盤システム。 | 弊社のデータ基盤を一から構築しました。 | 数据底座 | 我从零搭建了公司的数据底座。
+KPI | ケーピーアイ | 重要業績評価指標。 | KPIを設計してから施策に落とし込みます。 | 关键绩效指标 | 先定义 KPI 再落实到具体措施。`;
+
+// ============ Initial vocabulary ============
+const INITIAL_WORDS = [
+  {id:"i001",word:"データ",reading:"データ",jaDef:"分析や処理の対象となる情報。",jaEx:"データを活用してビジネス課題を解決しています。",zhDef:"数据",zhEx:"运用数据来解决业务课题。"},
+  {id:"i002",word:"データ基盤",reading:"データきばん",jaDef:"データを収集・加工・分析するための基盤システム。",jaEx:"弊社のデータ基盤を一から構築しました。",zhDef:"数据底座/数据基础设施",zhEx:"我从零搭建了公司的数据底座。"},
+  {id:"i003",word:"データウェアハウス",reading:"データウェアハウス",jaDef:"分析用に統合された大規模なデータ保管庫。",jaEx:"データウェアハウスに全社のログを集約しています。",zhDef:"数据仓库",zhEx:"将全公司的日志汇总到数据仓库。"},
+  {id:"i004",word:"DWH",reading:"ディーダブリューエイチ",jaDef:"データウェアハウスの略称。",jaEx:"各部門のデータをDWHに集約する設計です。",zhDef:"数仓（缩写）",zhEx:"设计上将各部门数据集中到 DWH。"},
+  {id:"i005",word:"データレイク",reading:"データレイク",jaDef:"構造化・非構造化データを生のまま保存する基盤。",jaEx:"データレイクにログをそのまま蓄積しています。",zhDef:"数据湖",zhEx:"将日志原样地存到数据湖。"},
+  {id:"i006",word:"データマート",reading:"データマート",jaDef:"特定の用途向けに切り出した小規模なデータ群。",jaEx:"部署ごとにデータマートを用意しています。",zhDef:"数据集市",zhEx:"按部门准备了各自的数据集市。"},
+  {id:"i007",word:"ETL",reading:"イーティーエル",jaDef:"データの抽出・変換・ロードの一連の処理。",jaEx:"ETLパイプラインを毎日深夜に実行しています。",zhDef:"抽取-转换-加载",zhEx:"每天深夜执行 ETL 流程。"},
+  {id:"i008",word:"パイプライン",reading:"パイプライン",jaDef:"データを自動で流すための処理経路。",jaEx:"データパイプラインの安定運用を担当しています。",zhDef:"数据管道",zhEx:"我负责数据管道的稳定运维。"},
+  {id:"i009",word:"バッチ処理",reading:"バッチしょり",jaDef:"一定間隔でまとめてデータを処理する方式。",jaEx:"日次のバッチ処理で集計テーブルを更新します。",zhDef:"批处理",zhEx:"通过日级批处理更新汇总表。"},
+  {id:"i010",word:"リアルタイム処理",reading:"リアルタイムしょり",jaDef:"データを即時に処理する方式。",jaEx:"リアルタイム処理でユーザー行動を追跡します。",zhDef:"实时处理",zhEx:"用实时处理追踪用户行为。"},
+  {id:"i011",word:"ストリーミング",reading:"ストリーミング",jaDef:"連続的に流れるデータを逐次処理すること。",jaEx:"ストリーミング基盤でクリックログを処理しています。",zhDef:"流式处理",zhEx:"用流式基础设施处理点击日志。"},
+  {id:"i012",word:"ログ",reading:"ログ",jaDef:"システムやユーザーの行動記録。",jaEx:"行動ログを分析して離脱要因を特定しました。",zhDef:"日志",zhEx:"分析行为日志,定位了流失原因。"},
+  {id:"i013",word:"生データ",reading:"なまデータ",jaDef:"加工前のそのままのデータ。",jaEx:"生データから不要なノイズを取り除きます。",zhDef:"原始数据",zhEx:"从原始数据中去除噪声。"},
+  {id:"i014",word:"ローデータ",reading:"ローデータ",jaDef:"加工前のそのままのデータ。",jaEx:"ローデータの段階で欠損値を確認します。",zhDef:"原始数据（外来语）",zhEx:"在原始数据阶段就检查缺失值。"},
+  {id:"i015",word:"前処理",reading:"まえしょり",jaDef:"分析前にデータを整える作業。",jaEx:"データの前処理に全体の半分の工数がかかります。",zhDef:"预处理",zhEx:"数据预处理占据了一半的工时。"},
+  {id:"i016",word:"データクレンジング",reading:"データクレンジング",jaDef:"重複や誤りを取り除いてデータを綺麗にすること。",jaEx:"データクレンジングを徹底することで分析精度が上がります。",zhDef:"数据清洗",zhEx:"做好数据清洗能提升分析精度。"},
+  {id:"i017",word:"欠損値",reading:"けっそんち",jaDef:"データに値が入っていない箇所。",jaEx:"欠損値の補完方法を業務側と擦り合わせました。",zhDef:"缺失值",zhEx:"和业务方对齐了缺失值的补全方法。"},
+  {id:"i018",word:"外れ値",reading:"はずれち",jaDef:"他のデータから大きく外れた値。",jaEx:"外れ値を除外してから集計しています。",zhDef:"异常值/离群值",zhEx:"在剔除离群值后再做汇总。"},
+  {id:"i019",word:"集計",reading:"しゅうけい",jaDef:"データをまとめて数えること。",jaEx:"日次で売上を集計してレポート化しています。",zhDef:"汇总/聚合",zhEx:"按天对销售额做汇总并出报告。"},
+  {id:"i020",word:"抽出",reading:"ちゅうしゅつ",jaDef:"条件に合うデータを取り出すこと。",jaEx:"特定セグメントのユーザーを抽出して分析しました。",zhDef:"提取/抽取",zhEx:"抽取特定分群的用户进行分析。"},
+  {id:"i021",word:"クエリ",reading:"クエリ",jaDef:"データベースに対する問い合わせ。",jaEx:"重いクエリを最適化して実行時間を半減させました。",zhDef:"查询",zhEx:"优化重查询,执行时间减半。"},
+  {id:"i022",word:"テーブル",reading:"テーブル",jaDef:"データを行と列で保持する構造。",jaEx:"新しいテーブル設計のレビューをお願いします。",zhDef:"表",zhEx:"麻烦帮忙评审一下新的表设计。"},
+  {id:"i023",word:"スキーマ",reading:"スキーマ",jaDef:"テーブル構造の定義。",jaEx:"スキーマ変更の影響範囲を調査しています。",zhDef:"模式/表结构",zhEx:"正在调查 schema 变更的影响范围。"},
+  {id:"i024",word:"メタデータ",reading:"メタデータ",jaDef:"データそのものを説明するデータ。",jaEx:"メタデータを整備してデータの再利用性を高めました。",zhDef:"元数据",zhEx:"完善元数据,提高了数据的复用性。"},
+  {id:"i025",word:"データ品質",reading:"データひんしつ",jaDef:"データの正確性や完全性のこと。",jaEx:"データ品質の担保が分析の前提です。",zhDef:"数据质量",zhEx:"保障数据质量是分析的前提。"},
+  {id:"i026",word:"データガバナンス",reading:"データガバナンス",jaDef:"データの管理・統制の仕組み。",jaEx:"全社的なデータガバナンスを整備中です。",zhDef:"数据治理",zhEx:"正在搭建全公司的数据治理。"},
+  {id:"i027",word:"データ連携",reading:"データれんけい",jaDef:"複数システム間でデータをつなぐこと。",jaEx:"APIを通じてデータ連携を行っています。",zhDef:"数据对接/集成",zhEx:"通过 API 进行数据对接。"},
+  {id:"i028",word:"埋め込み",reading:"うめこみ",jaDef:"計測タグをページやアプリに組み込むこと。",jaEx:"イベントログの埋め込みを開発と一緒に進めました。",zhDef:"埋点",zhEx:"和开发一起推进了事件埋点。"},
+  {id:"i029",word:"トラッキング",reading:"トラッキング",jaDef:"ユーザー行動を追跡すること。",jaEx:"トラッキング設計から運用まで担当しました。",zhDef:"追踪/埋点",zhEx:"我从埋点设计到运维全程负责。"},
+  {id:"i030",word:"計測",reading:"けいそく",jaDef:"データを測定すること。",jaEx:"KPIの計測設計を一から見直しました。",zhDef:"测量/采集",zhEx:"我从零审视了 KPI 的采集设计。"},
+  {id:"i031",word:"本番環境",reading:"ほんばんかんきょう",jaDef:"実運用しているシステム環境。",jaEx:"モデルを本番環境に実装しました。",zhDef:"生产环境",zhEx:"我把模型部署到了生产环境。"},
+  {id:"i032",word:"本番化",reading:"ほんばんか",jaDef:"本番環境で動かすこと。",jaEx:"PoCから本番化までを一気通貫で担当しました。",zhDef:"上线/正式投产",zhEx:"我一气呵成地从 PoC 做到上线。"},
+  {id:"i033",word:"データ分析",reading:"データぶんせき",jaDef:"データから知見を引き出す活動。",jaEx:"データ分析を通じて意思決定を支援しています。",zhDef:"数据分析",zhEx:"通过数据分析支持决策。"},
+  {id:"i034",word:"分析業務",reading:"ぶんせきぎょうむ",jaDef:"分析を中心とした業務全般。",jaEx:"分析業務に専念できる環境を求めています。",zhDef:"分析工作",zhEx:"我希望有专注于分析工作的环境。"},
+  {id:"i035",word:"仮説",reading:"かせつ",jaDef:"検証前の暫定的な答え。",jaEx:"まず仮説を立ててから分析に入ります。",zhDef:"假设",zhEx:"先立假设,再开始分析。"},
+  {id:"i036",word:"仮説検証",reading:"かせつけんしょう",jaDef:"仮説をデータで確かめること。",jaEx:"仮説検証のサイクルを高速で回しました。",zhDef:"假设验证",zhEx:"我高速地迭代假设验证。"},
+  {id:"i037",word:"検証",reading:"けんしょう",jaDef:"確かめること。",jaEx:"施策の効果をA/Bテストで検証します。",zhDef:"验证",zhEx:"用 AB 测试来验证措施的效果。"},
+  {id:"i038",word:"A/Bテスト",reading:"エービーテスト",jaDef:"2つの案を比較する実験手法。",jaEx:"A/Bテストで新UIの効果を測定しました。",zhDef:"AB 测试",zhEx:"用 AB 测试衡量新 UI 的效果。"},
+  {id:"i039",word:"コホート分析",reading:"コホートぶんせき",jaDef:"同時期のユーザー群を追う分析。",jaEx:"コホート分析で継続率の変化を把握します。",zhDef:"同期群分析",zhEx:"用同期群分析观察留存变化。"},
+  {id:"i040",word:"ファネル分析",reading:"ファネルぶんせき",jaDef:"段階的な離脱を可視化する分析。",jaEx:"ファネル分析でボトルネックを特定しました。",zhDef:"漏斗分析",zhEx:"用漏斗分析锁定瓶颈。"},
+  {id:"i041",word:"セグメント",reading:"セグメント",jaDef:"共通点で分けたユーザー群。",jaEx:"セグメントごとに施策を出し分けています。",zhDef:"用户分群",zhEx:"按分群分别推送不同措施。"},
+  {id:"i042",word:"セグメンテーション",reading:"セグメンテーション",jaDef:"ユーザーをグループ分けすること。",jaEx:"行動データを使ったセグメンテーションを行いました。",zhDef:"分群（动作）",zhEx:"基于行为数据做了用户分群。"},
+  {id:"i043",word:"クラスタリング",reading:"クラスタリング",jaDef:"似た性質のものをまとめる手法。",jaEx:"クラスタリングで顧客タイプを5つに分類しました。",zhDef:"聚类",zhEx:"用聚类将客户分成 5 类。"},
+  {id:"i044",word:"回帰分析",reading:"かいきぶんせき",jaDef:"変数間の関係を式で表す分析。",jaEx:"回帰分析で売上に効く要因を特定しました。",zhDef:"回归分析",zhEx:"用回归分析锁定了影响销售的因素。"},
+  {id:"i045",word:"相関",reading:"そうかん",jaDef:"2つの変数の関係性。",jaEx:"強い相関は見られましたが、因果ではありません。",zhDef:"相关性",zhEx:"虽然有强相关,但不是因果关系。"},
+  {id:"i046",word:"因果関係",reading:"いんがかんけい",jaDef:"原因と結果の関係。",jaEx:"相関と因果関係は明確に分けて考えます。",zhDef:"因果关系",zhEx:"我会明确区分相关与因果。"},
+  {id:"i047",word:"機械学習",reading:"きかいがくしゅう",jaDef:"データからパターンを学習する技術。",jaEx:"機械学習モデルで離脱予測を行っています。",zhDef:"机器学习",zhEx:"用机器学习模型做流失预测。"},
+  {id:"i048",word:"予測モデル",reading:"よそくモデル",jaDef:"将来を予測する数理モデル。",jaEx:"LTVの予測モデルを構築し本番化しました。",zhDef:"预测模型",zhEx:"我搭建并上线了 LTV 预测模型。"},
+  {id:"i049",word:"モデル精度",reading:"モデルせいど",jaDef:"予測の正確さ。",jaEx:"モデル精度よりビジネス価値を優先します。",zhDef:"模型精度",zhEx:"我优先考虑业务价值而非模型精度。"},
+  {id:"i050",word:"特徴量",reading:"とくちょうりょう",jaDef:"モデルに入れる入力変数。",jaEx:"特徴量エンジニアリングに最も時間をかけました。",zhDef:"特征",zhEx:"我在特征工程上花的时间最多。"},
+  {id:"i051",word:"学習データ",reading:"がくしゅうデータ",jaDef:"モデルを訓練するためのデータ。",jaEx:"学習データの偏りに注意が必要です。",zhDef:"训练数据",zhEx:"需要留意训练数据的偏差。"},
+  {id:"i052",word:"教師データ",reading:"きょうしデータ",jaDef:"正解付きの学習データ。",jaEx:"教師データの作成を業務側と進めました。",zhDef:"标注数据",zhEx:"和业务方一起制作了标注数据。"},
+  {id:"i053",word:"アルゴリズム",reading:"アルゴリズム",jaDef:"計算手順や解き方の仕組み。",jaEx:"用途に合ったアルゴリズムを選定します。",zhDef:"算法",zhEx:"根据用途选择合适的算法。"},
+  {id:"i054",word:"ディープラーニング",reading:"ディープラーニング",jaDef:"多層のニューラルネットワークを使う手法。",jaEx:"画像認識にディープラーニングを使っています。",zhDef:"深度学习",zhEx:"图像识别用的是深度学习。"},
+  {id:"i055",word:"統計",reading:"とうけい",jaDef:"データの規則性を扱う学問。",jaEx:"基本的な統計知識は必須だと考えています。",zhDef:"统计",zhEx:"基础统计知识是必须的。"},
+  {id:"i056",word:"分布",reading:"ぶんぷ",jaDef:"データの散らばり方。",jaEx:"まずはデータの分布を確認します。",zhDef:"分布",zhEx:"首先确认数据的分布。"},
+  {id:"i057",word:"有意",reading:"ゆうい",jaDef:"統計的に意味があると言えること。",jaEx:"有意差が確認できたので本リリースに進めます。",zhDef:"显著（统计）",zhEx:"确认了显著差异,可以正式发布。"},
+  {id:"i058",word:"異常検知",reading:"いじょうけんち",jaDef:"通常と異なる振る舞いを見つけること。",jaEx:"異常検知の仕組みでアラートを出しています。",zhDef:"异常检测",zhEx:"用异常检测机制发报警。"},
+  {id:"i059",word:"可視化",reading:"かしか",jaDef:"図やグラフで見える化すること。",jaEx:"データを可視化して経営層に共有しました。",zhDef:"可视化",zhEx:"将数据可视化后分享给管理层。"},
+  {id:"i060",word:"ダッシュボード",reading:"ダッシュボード",jaDef:"指標をまとめて表示する画面。",jaEx:"全社共通のダッシュボードを設計しました。",zhDef:"仪表盘",zhEx:"我设计了全公司通用的仪表盘。"},
+  {id:"i061",word:"レポート",reading:"レポート",jaDef:"分析結果をまとめた報告書。",jaEx:"週次レポートで意思決定を支援しています。",zhDef:"报告",zhEx:"用周报支持决策。"},
+  {id:"i062",word:"レポーティング",reading:"レポーティング",jaDef:"レポートを作成・共有する業務。",jaEx:"レポーティングを自動化して工数を削減しました。",zhDef:"报告工作（行为）",zhEx:"通过自动化报告减少了工时。"},
+  {id:"i063",word:"定例レポート",reading:"ていれいレポート",jaDef:"定期的に出す報告書。",jaEx:"月次の定例レポートを担当しています。",zhDef:"例行报告",zhEx:"我负责月度的例行报告。"},
+  {id:"i064",word:"ドリルダウン",reading:"ドリルダウン",jaDef:"細かい粒度に掘り下げて見ること。",jaEx:"ダッシュボード上でドリルダウンできるよう設計しました。",zhDef:"下钻",zhEx:"我设计了可在仪表盘上下钻的功能。"},
+  {id:"i065",word:"KPI",reading:"ケーピーアイ",jaDef:"重要業績評価指標。",jaEx:"KPIを設計してから施策に落とし込みます。",zhDef:"关键绩效指标",zhEx:"先设计 KPI 再落实到具体措施。"},
+  {id:"i066",word:"KGI",reading:"ケージーアイ",jaDef:"最終的に達成すべきゴール指標。",jaEx:"KGIから逆算してKPIツリーを作ります。",zhDef:"关键目标指标",zhEx:"从 KGI 反推搭建 KPI 树。"},
+  {id:"i067",word:"指標",reading:"しひょう",jaDef:"計測する数値。",jaEx:"この指標の定義を関係者で擦り合わせました。",zhDef:"指标",zhEx:"我和相关方对齐了这个指标的定义。"},
+  {id:"i068",word:"DAU",reading:"ディーエーユー",jaDef:"日次アクティブユーザー数。",jaEx:"DAUが先週比で5%伸びています。",zhDef:"日活",zhEx:"DAU 较上周增长 5%。"},
+  {id:"i069",word:"MAU",reading:"エムエーユー",jaDef:"月次アクティブユーザー数。",jaEx:"MAUの推移を経営層に報告しています。",zhDef:"月活",zhEx:"我向管理层汇报 MAU 的趋势。"},
+  {id:"i070",word:"アクティブユーザー",reading:"アクティブユーザー",jaDef:"サービスを利用している利用者。",jaEx:"アクティブユーザーの定義を社内で統一しました。",zhDef:"活跃用户",zhEx:"我们统一了公司内活跃用户的定义。"},
+  {id:"i071",word:"新規ユーザー",reading:"しんきユーザー",jaDef:"新しく登録した利用者。",jaEx:"新規ユーザーの初日体験を改善しました。",zhDef:"新用户",zhEx:"改进了新用户的首日体验。"},
+  {id:"i072",word:"既存ユーザー",reading:"きぞんユーザー",jaDef:"すでに利用している利用者。",jaEx:"既存ユーザーへの施策を強化しています。",zhDef:"老用户",zhEx:"加强了对老用户的运营动作。"},
+  {id:"i073",word:"利用者",reading:"りようしゃ",jaDef:"サービスのユーザー（汉语系表現）。",jaEx:"利用者の声を分析に反映させています。",zhDef:"用户（汉字系）",zhEx:"把用户的声音反映进分析。"},
+  {id:"i074",word:"ユーザー",reading:"ユーザー",jaDef:"サービスの利用者（外来语系表現）。",jaEx:"ユーザー視点で課題を捉えることを大切にしています。",zhDef:"用户（外来语系）",zhEx:"重视用用户视角去看问题。"},
+  {id:"i075",word:"リテンション",reading:"リテンション",jaDef:"継続利用してくれる割合。",jaEx:"リテンション改善が今期のテーマです。",zhDef:"留存",zhEx:"留存改善是本季度的主题。"},
+  {id:"i076",word:"継続率",reading:"けいぞくりつ",jaDef:"継続して利用している割合。",jaEx:"翌日継続率に効く要因を特定しました。",zhDef:"留存率",zhEx:"我锁定了影响次日留存的因子。"},
+  {id:"i077",word:"解約",reading:"かいやく",jaDef:"サービス利用を止めること。",jaEx:"解約理由を分析して施策に活かしました。",zhDef:"解约/退订",zhEx:"分析解约原因并用于后续动作。"},
+  {id:"i078",word:"解約率",reading:"かいやくりつ",jaDef:"解約する利用者の割合。",jaEx:"解約率を四半期で2%下げました。",zhDef:"流失率（订阅）",zhEx:"一季度内将流失率降低了 2%。"},
+  {id:"i079",word:"チャーン",reading:"チャーン",jaDef:"顧客が離れること。",jaEx:"チャーン予測モデルでハイリスクを特定しています。",zhDef:"流失（外来语）",zhEx:"用流失预测模型识别高风险。"},
+  {id:"i080",word:"離脱",reading:"りだつ",jaDef:"サービスから離れること。",jaEx:"離脱要因をファネルで可視化しました。",zhDef:"流失/退出",zhEx:"用漏斗可视化了流失因素。"},
+  {id:"i081",word:"離脱率",reading:"りだつりつ",jaDef:"離脱する割合。",jaEx:"離脱率の高いページから改善します。",zhDef:"流失率（页面）",zhEx:"从流失率高的页面入手改善。"},
+  {id:"i082",word:"転換率",reading:"てんかんりつ",jaDef:"目的の行動に至る割合。",jaEx:"転換率の改善で売上が大きく伸びました。",zhDef:"转化率（汉字系）",zhEx:"转化率的提升带动销售大幅增长。"},
+  {id:"i083",word:"コンバージョン",reading:"コンバージョン",jaDef:"目的の行動に至ること。",jaEx:"コンバージョンに効く導線を分析しました。",zhDef:"转化",zhEx:"分析了影响转化的引导路径。"},
+  {id:"i084",word:"CVR",reading:"シーブイアール",jaDef:"コンバージョン率の略称。",jaEx:"CVRを軸にLPを改善しています。",zhDef:"转化率（缩写）",zhEx:"以 CVR 为核心改进落地页。"},
+  {id:"i085",word:"CTR",reading:"シーティーアール",jaDef:"クリック率の略称。",jaEx:"バナーのCTRを比較してデザインを選定しました。",zhDef:"点击率（缩写）",zhEx:"对比 banner 的 CTR 选出设计。"},
+  {id:"i086",word:"クリック率",reading:"クリックりつ",jaDef:"クリックされる割合。",jaEx:"クリック率より転換率を重視します。",zhDef:"点击率（外来语系）",zhEx:"我更看重转化率而非点击率。"},
+  {id:"i087",word:"PV",reading:"ピーブイ",jaDef:"ページビューの略称。",jaEx:"PVだけでなく滞在時間も見ています。",zhDef:"页面浏览量",zhEx:"不只看 PV,也看停留时长。"},
+  {id:"i088",word:"ページビュー",reading:"ページビュー",jaDef:"ページが閲覧された回数。",jaEx:"ページビューが急減した原因を調査中です。",zhDef:"页面浏览",zhEx:"正在调查 PV 骤降的原因。"},
+  {id:"i089",word:"セッション",reading:"セッション",jaDef:"ユーザーの一連の訪問。",jaEx:"セッション単位で離脱箇所を分析します。",zhDef:"会话",zhEx:"以会话为单位分析流失点。"},
+  {id:"i090",word:"LTV",reading:"エルティーブイ",jaDef:"顧客生涯価値の略称。",jaEx:"LTVモデルを構築し本番に実装しました。",zhDef:"用户终身价值（缩写）",zhEx:"我搭建并上线了 LTV 模型。"},
+  {id:"i091",word:"顧客生涯価値",reading:"こきゃくしょうがいかち",jaDef:"顧客が生涯にもたらす利益。",jaEx:"顧客生涯価値の観点で投資判断を行います。",zhDef:"用户终身价值（汉字系）",zhEx:"以用户终身价值的视角做投资判断。"},
+  {id:"i092",word:"ARPU",reading:"アープー",jaDef:"利用者あたりの平均収益。",jaEx:"ARPUの内訳を商品別に分解しました。",zhDef:"单用户平均收入",zhEx:"按商品拆解了 ARPU 的构成。"},
+  {id:"i093",word:"客単価",reading:"きゃくたんか",jaDef:"顧客一人あたりの購入額。",jaEx:"客単価を伸ばす施策を企画しました。",zhDef:"客单价",zhEx:"策划了提升客单价的方案。"},
+  {id:"i094",word:"売上",reading:"うりあげ",jaDef:"販売による収入。",jaEx:"売上の構造を分解して打ち手を考えます。",zhDef:"销售额",zhEx:"拆解销售结构,思考下一步动作。"},
+  {id:"i095",word:"収益",reading:"しゅうえき",jaDef:"事業から得る利益。",jaEx:"収益構造そのものに踏み込みたいと考えています。",zhDef:"收益",zhEx:"我希望深入到收益结构本身。"},
+  {id:"i096",word:"収益化",reading:"しゅうえきか",jaDef:"収益を生む状態にすること。",jaEx:"サービスの収益化に向けたデータ分析を担当しました。",zhDef:"商业化（汉字系）",zhEx:"我负责服务商业化方向的数据分析。"},
+  {id:"i097",word:"マネタイズ",reading:"マネタイズ",jaDef:"収益化すること（外来语）。",jaEx:"マネタイズ戦略を分析データで支援しました。",zhDef:"货币化/商业化（外来语系）",zhEx:"用分析数据支持商业化战略。"},
+  {id:"i098",word:"ROI",reading:"アールオーアイ",jaDef:"投資対効果。",jaEx:"施策のROIを必ず事前に試算します。",zhDef:"投资回报率",zhEx:"会事前估算每个动作的 ROI。"},
+  {id:"i099",word:"グロース",reading:"グロース",jaDef:"事業や利用者の成長。",jaEx:"グロースチームでデータ面を担当していました。",zhDef:"增长",zhEx:"我在增长团队里负责数据这块。"},
+  {id:"i100",word:"ユーザー成長",reading:"ユーザーせいちょう",jaDef:"利用者数の拡大。",jaEx:"ユーザー成長プロジェクトで分析をリードしました。",zhDef:"用户增长",zhEx:"我在用户增长项目中主导分析。"},
+  {id:"i101",word:"マジックナンバー",reading:"マジックナンバー",jaDef:"継続を強く左右する閾値となる行動量。",jaEx:"行動ログを分析してマジックナンバーを特定しました。",zhDef:"魔法数字（影响留存的关键阈值）",zhEx:"我分析行为日志锁定了魔法数字。"},
+  {id:"i102",word:"レコメンド",reading:"レコメンド",jaDef:"おすすめを提示する仕組み。",jaEx:"レコメンドアルゴリズムの精度評価を行いました。",zhDef:"推荐",zhEx:"我做了推荐算法的精度评估。"},
+  {id:"i103",word:"パーソナライズ",reading:"パーソナライズ",jaDef:"個人に最適化すること。",jaEx:"パーソナライズで体験を最適化しています。",zhDef:"个性化",zhEx:"用个性化优化用户体验。"},
+  {id:"i104",word:"ターゲティング",reading:"ターゲティング",jaDef:"対象を絞り込んだ施策配信。",jaEx:"ターゲティング配信の効果を検証しました。",zhDef:"定向投放",zhEx:"我验证了定向投放的效果。"},
+  {id:"i105",word:"データプロダクト",reading:"データプロダクト",jaDef:"データを活用した製品や機能。",jaEx:"データプロダクトの企画から関わりました。",zhDef:"数据产品",zhEx:"我从数据产品的规划阶段就参与。"},
+  {id:"i106",word:"行動分析",reading:"こうどうぶんせき",jaDef:"利用者の行動を分析すること。",jaEx:"行動分析でユーザーの本音を捉えます。",zhDef:"行为分析",zhEx:"用行为分析捕捉用户的真实需求。"},
+  {id:"i107",word:"CRM",reading:"シーアールエム",jaDef:"顧客関係管理の仕組み。",jaEx:"CRMデータを分析して優良顧客を特定しました。",zhDef:"客户关系管理",zhEx:"分析 CRM 数据,识别了优质客户。"},
+  {id:"i108",word:"DX",reading:"ディーエックス",jaDef:"デジタルトランスフォーメーション。",jaEx:"御社のDX推進に貢献したいと考えています。",zhDef:"数字化转型",zhEx:"希望为贵司的数字化转型做贡献。"},
+  {id:"i109",word:"データドリブン",reading:"データドリブン",jaDef:"データに基づいて判断すること。",jaEx:"データドリブンな組織文化を支援したいと考えています。",zhDef:"数据驱动",zhEx:"希望帮助打造数据驱动的组织文化。"},
+  {id:"i110",word:"課題",reading:"かだい",jaDef:"取り組むべき問題。",jaEx:"業務課題を構造化することから始めます。",zhDef:"课题/问题",zhEx:"我从结构化业务课题开始着手。"},
+  {id:"i111",word:"課題解決",reading:"かだいかいけつ",jaDef:"問題を解くこと。",jaEx:"技術より課題解決にやりがいを感じます。",zhDef:"解决问题",zhEx:"比起技术,我更享受解决问题。"},
+  {id:"i112",word:"解像度",reading:"かいぞうど",jaDef:"物事の理解の細かさ・鮮明さ。",jaEx:"課題の解像度を上げてから分析に入ります。",zhDef:"清晰度/对问题的理解程度",zhEx:"先把问题想清楚再进入分析。"},
+  {id:"i113",word:"仮説思考",reading:"かせつしこう",jaDef:"仮説を立てて検証する考え方。",jaEx:"仮説思考で分析の効率を上げます。",zhDef:"假设性思维",zhEx:"用假设性思维提升分析效率。"},
+  {id:"i114",word:"擦り合わせ",reading:"すりあわせ",jaDef:"関係者と認識を合わせること。",jaEx:"関係者と認識を擦り合わせました。",zhDef:"对齐/沟通确认",zhEx:"和相关人员对齐了认识。"},
+  {id:"i115",word:"認識",reading:"にんしき",jaDef:"物事の理解・とらえ方。",jaEx:"ご認識の通りで問題ありません。",zhDef:"认知/理解",zhEx:"正如您理解的那样,没问题。"},
+  {id:"i116",word:"認識合わせ",reading:"にんしきあわせ",jaDef:"関係者で認識を揃えること。",jaEx:"週次で認識合わせの場を設けています。",zhDef:"对齐认知",zhEx:"每周设有对齐认知的会议。"},
+  {id:"i117",word:"落とし込む",reading:"おとしこむ",jaDef:"抽象を具体に変換すること。",jaEx:"戦略を施策レベルに落とし込みます。",zhDef:"落地/落实/具体化",zhEx:"将战略落实到具体动作的层级。"},
+  {id:"i118",word:"巻き込む",reading:"まきこむ",jaDef:"関係者を一緒に動かすこと。",jaEx:"開発を巻き込みながら進めました。",zhDef:"调动/把…拉进来",zhEx:"我一边把开发拉进来一边推进。"},
+  {id:"i119",word:"棚卸し",reading:"たなおろし",jaDef:"全体を整理して洗い出すこと。",jaEx:"既存指標の棚卸しから始めました。",zhDef:"盘点/梳理",zhEx:"我从盘点既有指标开始。"},
+  {id:"i120",word:"共有",reading:"きょうゆう",jaDef:"情報を共に持つこと。",jaEx:"分析結果を関係部署に共有します。",zhDef:"共享/分享",zhEx:"把分析结果分享给相关部门。"},
+  {id:"i121",word:"連携",reading:"れんけい",jaDef:"部署間で協力すること。",jaEx:"開発・運営との連携を密にしています。",zhDef:"协作/对接",zhEx:"和开发、运营保持紧密协作。"},
+  {id:"i122",word:"推進",reading:"すいしん",jaDef:"物事を前に進めること。",jaEx:"プロジェクトを推進してきました。",zhDef:"推进",zhEx:"我一直在推进这个项目。"},
+  {id:"i123",word:"推進力",reading:"すいしんりょく",jaDef:"物事を前に進める力。",jaEx:"技術力と推進力の両方を大切にしています。",zhDef:"推动力",zhEx:"技术力和推动力我都很重视。"},
+  {id:"i124",word:"施策",reading:"しさく",jaDef:"目的のための具体的な取り組み。",jaEx:"施策の優先順位を整理しました。",zhDef:"措施/方案",zhEx:"我梳理了各项措施的优先级。"},
+  {id:"i125",word:"打ち手",reading:"うちて",jaDef:"具体的な対策。",jaEx:"データから打ち手を提案します。",zhDef:"应对动作/打法",zhEx:"我从数据出发提出应对动作。"},
+  {id:"i126",word:"取り組み",reading:"とりくみ",jaDef:"行っている活動や工夫。",jaEx:"データ品質向上の取り組みを進めています。",zhDef:"工作举措",zhEx:"在推进提升数据质量的工作举措。"},
+  {id:"i127",word:"一気通貫",reading:"いっきつうかん",jaDef:"端から端まで一貫して行うこと。",jaEx:"課題定義から実装まで一気通貫で担当しました。",zhDef:"一气呵成/端到端",zhEx:"从课题定义到落地我一气呵成地负责。"},
+  {id:"i128",word:"横展開",reading:"よこてんかい",jaDef:"他にも広げて適用すること。",jaEx:"成功事例を他部署に横展開しました。",zhDef:"横向推广",zhEx:"把成功案例横向推广到其他部门。"},
+  {id:"i129",word:"縦割り",reading:"たてわり",jaDef:"部署が分断された状態。",jaEx:"縦割りを越えた連携が必要でした。",zhDef:"部门壁垒",zhEx:"当时需要跨越部门壁垒去协作。"},
+  {id:"i130",word:"アサイン",reading:"アサイン",jaDef:"担当を割り当てること。",jaEx:"プロジェクトにアサインされました。",zhDef:"分配/委派",zhEx:"我被分配到这个项目。"},
+  {id:"i131",word:"リソース",reading:"リソース",jaDef:"使える人員・時間・予算。",jaEx:"リソースの制約を踏まえて優先度を決めます。",zhDef:"资源",zhEx:"在资源约束下决定优先级。"},
+  {id:"i132",word:"工数",reading:"こうすう",jaDef:"必要な作業時間。",jaEx:"工数を見積もって計画を立てました。",zhDef:"工时",zhEx:"估算工时后制定了计划。"},
+  {id:"i133",word:"納期",reading:"のうき",jaDef:"提出・納品の期限。",jaEx:"納期を守るために前倒しで進めました。",zhDef:"交付期限",zhEx:"为了守住交期我提前推进。"},
+  {id:"i134",word:"要件定義",reading:"ようけんていぎ",jaDef:"必要な要件を決める工程。",jaEx:"要件定義から関わって設計しました。",zhDef:"需求定义",zhEx:"我从需求定义阶段就参与设计。"},
+  {id:"i135",word:"要件",reading:"ようけん",jaDef:"必要な条件。",jaEx:"ビジネス要件を整理してから着手します。",zhDef:"需求",zhEx:"先梳理业务需求再开始动手。"},
+  {id:"i136",word:"ヒアリング",reading:"ヒアリング",jaDef:"関係者から話を聞くこと。",jaEx:"業務側へのヒアリングを通じて課題を把握しました。",zhDef:"调研/访谈",zhEx:"通过对业务方的访谈把握课题。"},
+  {id:"i137",word:"ステークホルダー",reading:"ステークホルダー",jaDef:"取り組みに関わる利害関係者。",jaEx:"ステークホルダー全員と認識を揃えました。",zhDef:"利益相关者",zhEx:"我和所有利益相关者对齐了认识。"},
+  {id:"i138",word:"関係者",reading:"かんけいしゃ",jaDef:"取り組みに関わる人々。",jaEx:"関係者全員がゴールを共有することが重要です。",zhDef:"相关人员",zhEx:"所有相关人员共享同一目标很关键。"},
+  {id:"i139",word:"経営層",reading:"けいえいそう",jaDef:"経営に関わる上層部。",jaEx:"経営層への報告資料を作成しました。",zhDef:"管理层/经营层",zhEx:"我制作了向管理层汇报的材料。"},
+  {id:"i140",word:"現場",reading:"げんば",jaDef:"実務が行われる最前線。",jaEx:"現場の手触り感を大切にしています。",zhDef:"一线/现场",zhEx:"我很重视来自一线的真实感受。"},
+  {id:"i141",word:"意思決定",reading:"いしけってい",jaDef:"判断を下すこと。",jaEx:"データドリブンな意思決定を支援します。",zhDef:"决策",zhEx:"支持数据驱动的决策。"},
+  {id:"i142",word:"提案",reading:"ていあん",jaDef:"アイデアや方策を出すこと。",jaEx:"分析結果に基づいて施策を提案しました。",zhDef:"提案",zhEx:"基于分析结果提出了具体措施。"},
+  {id:"i143",word:"改善",reading:"かいぜん",jaDef:"より良くすること。",jaEx:"継続的な改善のサイクルを回しています。",zhDef:"改进",zhEx:"持续在跑改进的迭代循环。"},
+  {id:"i144",word:"効率化",reading:"こうりつか",jaDef:"効率を高めること。",jaEx:"レポート作成を自動化して効率化しました。",zhDef:"提效",zhEx:"通过自动化报表提升了效率。"},
+  {id:"i145",word:"自動化",reading:"じどうか",jaDef:"自動で動くようにすること。",jaEx:"ETL処理を自動化しました。",zhDef:"自动化",zhEx:"我把 ETL 流程自动化了。"},
+  {id:"i146",word:"仕組み",reading:"しくみ",jaDef:"機能する構造ややり方。",jaEx:"再現可能な仕組みとして整備しました。",zhDef:"机制",zhEx:"把它整理成了可复用的机制。"},
+  {id:"i147",word:"運用",reading:"うんよう",jaDef:"稼働させ続ける業務。",jaEx:"本番運用まで一気通貫で担当しています。",zhDef:"运维/运营",zhEx:"我端到端负责到生产运维阶段。"},
+  {id:"i148",word:"進捗",reading:"しんちょく",jaDef:"物事の進み具合。",jaEx:"進捗を毎週共有しています。",zhDef:"进度",zhEx:"我每周同步进度。"},
+  {id:"i149",word:"振り返り",reading:"ふりかえり",jaDef:"過去を見直すこと。",jaEx:"プロジェクトの振り返りを行いました。",zhDef:"复盘",zhEx:"我做了项目的复盘。"},
+  {id:"i150",word:"アウトプット",reading:"アウトプット",jaDef:"作業の成果物。",jaEx:"アウトプットの質を意識して進めます。",zhDef:"产出",zhEx:"在意识到产出质量的前提下推进。"},
+  {id:"i151",word:"アウトカム",reading:"アウトカム",jaDef:"取り組みがもたらす成果・効果。",jaEx:"アウトプットよりアウトカムを重視しています。",zhDef:"实质成果",zhEx:"比起产出我更看重实质成果。"},
+  {id:"i152",word:"インパクト",reading:"インパクト",jaDef:"ビジネスへの影響度。",jaEx:"ビジネスインパクトの大きい施策を優先します。",zhDef:"影响/影响力",zhEx:"优先做对业务影响大的措施。"},
+  {id:"i153",word:"即戦力",reading:"そくせんりょく",jaDef:"すぐに活躍できる人材。",jaEx:"即戦力として貢献できると考えています。",zhDef:"即战力",zhEx:"我相信自己可以作为即战力做贡献。"},
+  {id:"i154",word:"強み",reading:"つよみ",jaDef:"得意なところ・優位性。",jaEx:"私の強みはビジネスへの落とし込み力です。",zhDef:"优势/长处",zhEx:"我的优势在于把分析落实到业务。"},
+  {id:"i155",word:"業務理解",reading:"ぎょうむりかい",jaDef:"業務の中身を把握していること。",jaEx:"業務理解の深さが分析の質を決めます。",zhDef:"业务理解",zhEx:"业务理解的深度决定分析的质量。"},
+  {id:"i156",word:"データソース",reading:"データソース",jaDef:"データの取得元となるシステムやファイル。",jaEx:"複数のデータソースを統合して分析しています。",zhDef:"数据源",zhEx:"整合多个数据源进行分析。"},
+  {id:"i157",word:"データセット",reading:"データセット",jaDef:"分析や学習に使うデータのまとまり。",jaEx:"検証用のデータセットを別途用意しました。",zhDef:"数据集",zhEx:"另外准备了用于验证的数据集。"},
+  {id:"i158",word:"データフロー",reading:"データフロー",jaDef:"データが流れる経路全体。",jaEx:"データフロー全体を図にして共有しました。",zhDef:"数据流",zhEx:"把整个数据流画成图共享出去。"},
+  {id:"i159",word:"データモデリング",reading:"データモデリング",jaDef:"業務をデータ構造に落とし込む作業。",jaEx:"分析しやすいデータモデリングを設計しました。",zhDef:"数据建模",zhEx:"我设计了易于分析的数据建模。"},
+  {id:"i160",word:"テーブル設計",reading:"テーブルせっけい",jaDef:"テーブルの構造を決める作業。",jaEx:"分析要件に沿ってテーブル設計を行いました。",zhDef:"表设计",zhEx:"按分析需求做了表设计。"},
+  {id:"i161",word:"カラム",reading:"カラム",jaDef:"テーブルの列。項目に相当する。",jaEx:"必要なカラムを追加する設計変更を行いました。",zhDef:"列/字段",zhEx:"做了添加必要字段的设计变更。"},
+  {id:"i162",word:"レコード",reading:"レコード",jaDef:"テーブルの1行のデータ。",jaEx:"重複レコードを削除してから集計しています。",zhDef:"记录/一行数据",zhEx:"删除重复记录后再做汇总。"},
+  {id:"i163",word:"主キー",reading:"しゅキー",jaDef:"レコードを一意に特定するカラム。",jaEx:"主キーの設計はテーブル設計の要です。",zhDef:"主键",zhEx:"主键设计是表设计的关键。"},
+  {id:"i164",word:"インデックス",reading:"インデックス",jaDef:"検索を高速化するための仕組み。",jaEx:"インデックスを追加してクエリを高速化しました。",zhDef:"索引",zhEx:"添加索引以加速查询。"},
+  {id:"i165",word:"パーティション",reading:"パーティション",jaDef:"テーブルを区切って管理する仕組み。",jaEx:"日付でパーティションを切って性能を改善しました。",zhDef:"分区",zhEx:"按日期分区改善了查询性能。"},
+  {id:"i166",word:"スナップショット",reading:"スナップショット",jaDef:"ある時点でのデータの状態を切り出したもの。",jaEx:"月末時点のスナップショットを保存しています。",zhDef:"快照",zhEx:"保留月末时间点的快照。"},
+  {id:"i167",word:"ジョブ",reading:"ジョブ",jaDef:"バッチで実行される処理の単位。",jaEx:"夜間ジョブの実行状況を毎朝確認しています。",zhDef:"任务/作业",zhEx:"每天早上确认夜间任务的执行情况。"},
+  {id:"i168",word:"ワークフロー",reading:"ワークフロー",jaDef:"処理の流れと依存関係を定義したもの。",jaEx:"ワークフローを再構築して安定性を上げました。",zhDef:"工作流",zhEx:"重新搭建了工作流以提升稳定性。"},
+  {id:"i169",word:"オーケストレーション",reading:"オーケストレーション",jaDef:"複数の処理を統合管理すること。",jaEx:"Airflowでパイプラインをオーケストレーションしています。",zhDef:"编排",zhEx:"用 Airflow 编排数据管道。"},
+  {id:"i170",word:"BigQuery",reading:"ビッグクエリー",jaDef:"Googleのクラウド型DWHサービス。",jaEx:"BigQueryに分析データを集約しています。",zhDef:"BigQuery",zhEx:"在 BigQuery 上汇总分析数据。"},
+  {id:"i171",word:"Snowflake",reading:"スノーフレーク",jaDef:"クラウド型DWHサービスの一つ。",jaEx:"Snowflakeへの移行プロジェクトを担当しました。",zhDef:"Snowflake",zhEx:"我负责了向 Snowflake 的迁移项目。"},
+  {id:"i172",word:"バージョン管理",reading:"バージョンかんり",jaDef:"変更履歴を記録・管理する仕組み。",jaEx:"SQLもバージョン管理することを徹底しています。",zhDef:"版本管理",zhEx:"贯彻 SQL 也要做版本管理。"},
+  {id:"i173",word:"リポジトリ",reading:"リポジトリ",jaDef:"コードを管理する場所。",jaEx:"分析コードを社内リポジトリで管理しています。",zhDef:"代码仓库",zhEx:"分析代码用公司内的仓库管理。"},
+  {id:"i174",word:"デプロイ",reading:"デプロイ",jaDef:"作ったものを本番環境に配置すること。",jaEx:"モデルを本番にデプロイしました。",zhDef:"部署",zhEx:"把模型部署到了生产。"},
+  {id:"i175",word:"リリース",reading:"リリース",jaDef:"機能や製品を世に出すこと。",jaEx:"来月の機能リリースに向けて分析を進めています。",zhDef:"发布/上线",zhEx:"为下个月的功能上线在做分析。"},
+  {id:"i176",word:"監視",reading:"かんし",jaDef:"システムや指標の状態を見続けること。",jaEx:"主要指標を監視するダッシュボードを設置しました。",zhDef:"监控",zhEx:"搭建了监控关键指标的仪表盘。"},
+  {id:"i177",word:"アラート",reading:"アラート",jaDef:"異常を通知する仕組み。",jaEx:"閾値を超えたらアラートが飛ぶよう設定しました。",zhDef:"告警/报警",zhEx:"设置了超过阈值就触发告警。"},
+  {id:"i178",word:"障害",reading:"しょうがい",jaDef:"システムが正常に動かない状態。",jaEx:"データ基盤の障害対応も担当範囲です。",zhDef:"故障",zhEx:"数据基础设施的故障处理也在我职责范围。"},
+  {id:"i179",word:"復旧",reading:"ふっきゅう",jaDef:"障害から元の状態に戻すこと。",jaEx:"早期に復旧できるよう運用設計しました。",zhDef:"恢复",zhEx:"运维设计上保证能快速恢复。"},
+  {id:"i180",word:"レイテンシ",reading:"レイテンシ",jaDef:"処理にかかる遅延時間。",jaEx:"レイテンシを下げるためにキャッシュを導入しました。",zhDef:"延迟",zhEx:"为降低延迟引入了缓存。"},
+  {id:"i181",word:"スループット",reading:"スループット",jaDef:"単位時間あたりの処理量。",jaEx:"スループットを2倍に改善しました。",zhDef:"吞吐量",zhEx:"把吞吐量提升到了 2 倍。"},
+  {id:"i182",word:"スケーラビリティ",reading:"スケーラビリティ",jaDef:"規模拡大への耐性。",jaEx:"将来のデータ量を見据えてスケーラビリティを確保しました。",zhDef:"可扩展性",zhEx:"考虑未来数据量,保证了可扩展性。"},
+  {id:"i183",word:"負荷",reading:"ふか",jaDef:"システムにかかる処理の重さ。",jaEx:"ピーク時の負荷を想定して設計しています。",zhDef:"负载",zhEx:"按峰值负载来做设计。"},
+  {id:"i184",word:"性能",reading:"せいのう",jaDef:"処理速度や効率の高さ。",jaEx:"クエリの性能改善で大幅に時短できました。",zhDef:"性能",zhEx:"通过查询性能改进大幅缩短了时间。"},
+  {id:"i185",word:"性能改善",reading:"せいのうかいぜん",jaDef:"処理性能を上げる取り組み。",jaEx:"性能改善のためにクエリをチューニングしました。",zhDef:"性能优化",zhEx:"为优化性能调优了查询。"},
+  {id:"i186",word:"母集団",reading:"ぼしゅうだん",jaDef:"分析対象とする全体集合。",jaEx:"母集団の定義を明確にしてから分析します。",zhDef:"总体",zhEx:"先明确总体的定义再做分析。"},
+  {id:"i187",word:"サンプリング",reading:"サンプリング",jaDef:"母集団から一部を抜き出すこと。",jaEx:"サンプリングの偏りに注意してください。",zhDef:"抽样",zhEx:"请注意抽样的偏差。"},
+  {id:"i188",word:"標本",reading:"ひょうほん",jaDef:"母集団から抽出されたデータ。",jaEx:"標本サイズが小さいので解釈には注意します。",zhDef:"样本",zhEx:"样本量较小,解读时要谨慎。"},
+  {id:"i189",word:"信頼区間",reading:"しんらいくかん",jaDef:"推定値の信頼できる範囲。",jaEx:"95%信頼区間で結果を報告しています。",zhDef:"置信区间",zhEx:"以 95% 置信区间报告结果。"},
+  {id:"i190",word:"p値",reading:"ピーち",jaDef:"統計検定で得られる確率値。",jaEx:"p値が0.01だったので有意と判断しました。",zhDef:"P值",zhEx:"P 值是 0.01,判定为显著。"},
+  {id:"i191",word:"多変量解析",reading:"たへんりょうかいせき",jaDef:"複数の変数を同時に扱う分析。",jaEx:"多変量解析で要因の絡みを解きほぐしました。",zhDef:"多变量分析",zhEx:"用多变量分析理清了因素之间的关系。"},
+  {id:"i192",word:"主成分分析",reading:"しゅせいぶんぶんせき",jaDef:"次元を圧縮する分析手法。",jaEx:"主成分分析で説明変数を絞り込みました。",zhDef:"主成分分析（PCA）",zhEx:"用 PCA 缩减了解释变量。"},
+  {id:"i193",word:"時系列",reading:"じけいれつ",jaDef:"時間順に並んだデータ。",jaEx:"時系列データから季節性を読み取りました。",zhDef:"时间序列",zhEx:"从时间序列数据中读出了季节性。"},
+  {id:"i194",word:"トレンド",reading:"トレンド",jaDef:"長期的な変化の方向。",jaEx:"短期の変動より長期トレンドを重視します。",zhDef:"趋势",zhEx:"比起短期波动我更看长期趋势。"},
+  {id:"i195",word:"季節性",reading:"きせつせい",jaDef:"季節や周期による規則的な変動。",jaEx:"売上の季節性を考慮してモデリングしました。",zhDef:"季节性",zhEx:"建模时考虑了销售的季节性。"},
+  {id:"i196",word:"移動平均",reading:"いどうへいきん",jaDef:"一定期間ごとに平均を取った値。",jaEx:"7日移動平均でノイズを平準化しました。",zhDef:"移动平均",zhEx:"用 7 日移动平均平滑了噪声。"},
+  {id:"i197",word:"中央値",reading:"ちゅうおうち",jaDef:"並べた時の真ん中の値。",jaEx:"外れ値の影響を避けるため中央値で見ます。",zhDef:"中位数",zhEx:"为了避免离群值影响,看中位数。"},
+  {id:"i198",word:"平均値",reading:"へいきんち",jaDef:"全体を足して個数で割った値。",jaEx:"平均値だけでなく分布全体を見ます。",zhDef:"平均值",zhEx:"不只看平均值,也看整体分布。"},
+  {id:"i199",word:"標準偏差",reading:"ひょうじゅんへんさ",jaDef:"データのばらつきを表す値。",jaEx:"標準偏差で安定性を評価しています。",zhDef:"标准差",zhEx:"用标准差评估稳定性。"},
+  {id:"i200",word:"分散",reading:"ぶんさん",jaDef:"データのばらつきの大きさ。",jaEx:"分散の大きさで判断しています。",zhDef:"方差",zhEx:"根据方差的大小做判断。"},
+  {id:"i201",word:"パーセンタイル",reading:"パーセンタイル",jaDef:"データを順位で区切った値。",jaEx:"90パーセンタイルで上位層を定義しています。",zhDef:"百分位数",zhEx:"以 90 百分位数定义高位段。"},
+  {id:"i202",word:"偏り",reading:"かたより",jaDef:"データに含まれる傾向のずれ。",jaEx:"サンプルの偏りを補正してから推定します。",zhDef:"偏差/偏向",zhEx:"修正样本偏差后再做推断。"},
+  {id:"i203",word:"過学習",reading:"かがくしゅう",jaDef:"訓練データに合わせすぎる現象。",jaEx:"過学習を避けるために正則化を入れています。",zhDef:"过拟合",zhEx:"为避免过拟合加入了正则化。"},
+  {id:"i204",word:"汎化性能",reading:"はんかせいのう",jaDef:"未知データへの適用力。",jaEx:"汎化性能が分析モデルの本当の価値です。",zhDef:"泛化能力",zhEx:"泛化能力才是模型的真正价值。"},
+  {id:"i205",word:"交差検証",reading:"こうさけんしょう",jaDef:"データを分割して評価する手法。",jaEx:"5分割交差検証で安定性を確認しました。",zhDef:"交叉验证",zhEx:"用 5 折交叉验证确认了稳定性。"},
+  {id:"i206",word:"ハイパーパラメータ",reading:"ハイパーパラメータ",jaDef:"モデルの挙動を制御する設定値。",jaEx:"ハイパーパラメータのチューニングを自動化しました。",zhDef:"超参数",zhEx:"自动化了超参数调优。"},
+  {id:"i207",word:"チューニング",reading:"チューニング",jaDef:"性能や精度を最適化する調整。",jaEx:"パラメータチューニングで精度が上がりました。",zhDef:"调优",zhEx:"通过参数调优精度提升了。"},
+  {id:"i208",word:"ベースライン",reading:"ベースライン",jaDef:"比較の基準となる初期モデルや値。",jaEx:"まずベースラインを作って比較しています。",zhDef:"基线",zhEx:"先建立基线作为对比。"},
+  {id:"i209",word:"適合率",reading:"てきごうりつ",jaDef:"陽性予測のうち実際に陽性だった割合。",jaEx:"適合率と再現率のバランスを意識します。",zhDef:"精确率（Precision）",zhEx:"在意精确率与召回率的平衡。"},
+  {id:"i210",word:"再現率",reading:"さいげんりつ",jaDef:"実際の陽性のうち検出できた割合。",jaEx:"見逃しを減らすため再現率を重視しました。",zhDef:"召回率（Recall）",zhEx:"为减少漏检,重视召回率。"},
+  {id:"i211",word:"AUC",reading:"エーユーシー",jaDef:"ROC曲線の下の面積。分類性能の指標。",jaEx:"モデルの評価はAUCで比較しています。",zhDef:"AUC",zhEx:"模型评估用 AUC 来对比。"},
+  {id:"i212",word:"F1スコア",reading:"エフワンスコア",jaDef:"適合率と再現率の調和平均。",jaEx:"F1スコアでバランス良いモデルを選びました。",zhDef:"F1 分数",zhEx:"用 F1 分数选出平衡较好的模型。"},
+  {id:"i213",word:"評価指標",reading:"ひょうかしひょう",jaDef:"モデルや施策の良し悪しを測る指標。",jaEx:"評価指標を最初に定義することが大切です。",zhDef:"评估指标",zhEx:"先定义评估指标非常重要。"},
+  {id:"i214",word:"強化学習",reading:"きょうかがくしゅう",jaDef:"報酬を最大化する学習方式。",jaEx:"レコメンドに強化学習を取り入れています。",zhDef:"强化学习",zhEx:"在推荐里引入了强化学习。"},
+  {id:"i215",word:"効果検証",reading:"こうかけんしょう",jaDef:"施策の効果をデータで確認すること。",jaEx:"施策後の効果検証は必ず行います。",zhDef:"效果验证",zhEx:"在措施实施后一定要做效果验证。"},
+  {id:"i216",word:"インプレッション",reading:"インプレッション",jaDef:"広告などの表示回数。",jaEx:"インプレッション単価で広告効率を見ます。",zhDef:"曝光",zhEx:"用曝光单价看广告效率。"},
+  {id:"i217",word:"リーチ",reading:"リーチ",jaDef:"広告などが届いた人数。",jaEx:"リーチを広げる施策を企画しました。",zhDef:"触达",zhEx:"策划了扩大触达的方案。"},
+  {id:"i218",word:"エンゲージメント",reading:"エンゲージメント",jaDef:"ユーザーの関与度。",jaEx:"エンゲージメントの高いユーザーを分析しました。",zhDef:"参与度",zhEx:"分析了参与度高的用户。"},
+  {id:"i219",word:"流入",reading:"りゅうにゅう",jaDef:"サイトやサービスに入ってくること。",jaEx:"流入経路別にコンバージョン率を分析しました。",zhDef:"流入",zhEx:"按流入渠道分析转化率。"},
+  {id:"i220",word:"流入経路",reading:"りゅうにゅうけいろ",jaDef:"ユーザーが訪れた経路。",jaEx:"流入経路の内訳を可視化しています。",zhDef:"流量来源",zhEx:"可视化流量来源的构成。"},
+  {id:"i221",word:"直帰率",reading:"ちょっきりつ",jaDef:"1ページだけ見て離脱する割合。",jaEx:"直帰率の高いページから順に改善します。",zhDef:"跳出率",zhEx:"从跳出率高的页面开始改进。"},
+  {id:"i222",word:"滞在時間",reading:"たいざいじかん",jaDef:"ユーザーが留まった時間。",jaEx:"平均滞在時間が10%伸びました。",zhDef:"停留时长",zhEx:"平均停留时长增长了 10%。"},
+  {id:"i223",word:"再訪率",reading:"さいほうりつ",jaDef:"再び訪れる利用者の割合。",jaEx:"再訪率を引き上げる施策を進めています。",zhDef:"复访率",zhEx:"在推进提升复访率的方案。"},
+  {id:"i224",word:"達成率",reading:"たっせいりつ",jaDef:"目標に対する到達度合い。",jaEx:"四半期の達成率を週次で追っています。",zhDef:"达成率",zhEx:"按周追踪季度的达成率。"},
+  {id:"i225",word:"受注",reading:"じゅちゅう",jaDef:"注文を受けること。",jaEx:"受注データを基に需要予測を行っています。",zhDef:"接单",zhEx:"基于接单数据做需求预测。"},
+  {id:"i226",word:"粗利",reading:"あらり",jaDef:"売上から仕入れ等を引いた利益。",jaEx:"商品ごとの粗利を可視化しました。",zhDef:"毛利",zhEx:"按商品可视化毛利。"},
+  {id:"i227",word:"営業利益",reading:"えいぎょうりえき",jaDef:"本業から得る利益。",jaEx:"営業利益の改善要因を分解しました。",zhDef:"营业利润",zhEx:"拆解了营业利润的改善因素。"},
+  {id:"i228",word:"マージン",reading:"マージン",jaDef:"利益や手数料の幅。",jaEx:"カテゴリ別のマージンを比較しました。",zhDef:"利润率/差额",zhEx:"对比了各品类的利润率。"},
+  {id:"i229",word:"単価",reading:"たんか",jaDef:"1個あたりの価格。",jaEx:"単価と数量の両軸で売上を分解します。",zhDef:"单价",zhEx:"从单价和数量两个维度拆解销售。"},
+  {id:"i230",word:"効果測定",reading:"こうかそくてい",jaDef:"施策の効果を数値で測ること。",jaEx:"効果測定は施策設計と同時に決めます。",zhDef:"效果衡量",zhEx:"在设计方案的同时就定下效果衡量。"},
+  {id:"i231",word:"インクリメンタル",reading:"インクリメンタル",jaDef:"施策によって追加で生まれた効果。",jaEx:"インクリメンタルな売上で評価しています。",zhDef:"增量",zhEx:"按增量销售来评估。"},
+  {id:"i232",word:"GMV",reading:"ジーエムブイ",jaDef:"流通取引総額。",jaEx:"四半期のGMVが前年比で20%伸びました。",zhDef:"商品交易总额",zhEx:"季度 GMV 同比增长 20%。"},
+  {id:"i233",word:"取扱高",reading:"とりあつかいだか",jaDef:"取り扱った金額の合計。",jaEx:"取扱高をカテゴリ別に追っています。",zhDef:"成交额",zhEx:"按品类追踪成交额。"},
+  {id:"i234",word:"リピーター",reading:"リピーター",jaDef:"繰り返し利用してくれる顧客。",jaEx:"リピーターの行動パターンを分析しました。",zhDef:"回头客",zhEx:"分析了回头客的行为模式。"},
+  {id:"i235",word:"アップセル",reading:"アップセル",jaDef:"上位プランへの誘導。",jaEx:"アップセル提案のタイミングを最適化しました。",zhDef:"升级销售",zhEx:"优化了升级销售的提案时机。"},
+  {id:"i236",word:"クロスセル",reading:"クロスセル",jaDef:"関連商品の併売。",jaEx:"クロスセル施策で客単価が上がりました。",zhDef:"交叉销售",zhEx:"通过交叉销售提升了客单价。"},
+  {id:"i237",word:"カスタマーサクセス",reading:"カスタマーサクセス",jaDef:"顧客の成功を支援する機能・組織。",jaEx:"カスタマーサクセスチームと連携しています。",zhDef:"客户成功",zhEx:"和客户成功团队保持协作。"},
+  {id:"i238",word:"リード",reading:"リード",jaDef:"見込み顧客。",jaEx:"リードのスコアリングモデルを構築しました。",zhDef:"潜在客户",zhEx:"搭建了潜在客户的评分模型。"},
+  {id:"i239",word:"リード獲得",reading:"リードかくとく",jaDef:"見込み顧客を獲得すること。",jaEx:"リード獲得コストを可視化しています。",zhDef:"获客",zhEx:"可视化获客成本。"},
+  {id:"i240",word:"獲得単価",reading:"かくとくたんか",jaDef:"1件獲得にかかったコスト。",jaEx:"獲得単価をチャネル別に比較しました。",zhDef:"获客单价/CAC",zhEx:"按渠道对比了获客单价。"},
+  {id:"i241",word:"CAC",reading:"シーエーシー",jaDef:"顧客獲得コスト。",jaEx:"CACとLTVの比率で投資判断します。",zhDef:"获客成本",zhEx:"按 CAC 与 LTV 的比例做投资判断。"},
+  {id:"i242",word:"ROAS",reading:"ロアス",jaDef:"広告費用対効果。",jaEx:"ROASが目標を上回ったので追加投資しました。",zhDef:"广告投资回报率",zhEx:"ROAS 超过目标,所以追加了投放。"},
+  {id:"i243",word:"オーガニック",reading:"オーガニック",jaDef:"広告経由ではない自然流入。",jaEx:"オーガニック流入の改善を進めています。",zhDef:"自然流量",zhEx:"在改进自然流量。"},
+  {id:"i244",word:"認知",reading:"にんち",jaDef:"ブランドや製品が知られていること。",jaEx:"認知拡大フェーズに分析リソースを割きました。",zhDef:"认知",zhEx:"在认知扩散阶段投入了分析资源。"},
+  {id:"i245",word:"訴求",reading:"そきゅう",jaDef:"商品の魅力を伝えること。",jaEx:"訴求文言別にCVRを比較しました。",zhDef:"卖点表达",zhEx:"按卖点文案对比转化率。"},
+  {id:"i246",word:"市場",reading:"しじょう",jaDef:"商品やサービスが取引される場。",jaEx:"国内市場の動向を踏まえて戦略を立てます。",zhDef:"市场",zhEx:"基于国内市场动向制定战略。"},
+  {id:"i247",word:"市場規模",reading:"しじょうきぼ",jaDef:"市場全体の取引金額や数量。",jaEx:"市場規模の試算から提案をスタートしました。",zhDef:"市场规模",zhEx:"从市场规模测算开始展开提案。"},
+  {id:"i248",word:"市場シェア",reading:"しじょうシェア",jaDef:"市場における占有率。",jaEx:"市場シェアを四半期ごとに追っています。",zhDef:"市场份额",zhEx:"按季度追踪市场份额。"},
+  {id:"i249",word:"競合",reading:"きょうごう",jaDef:"競い合う相手。ライバル。",jaEx:"主要競合との比較分析を行いました。",zhDef:"竞争对手",zhEx:"做了与主要竞争对手的对比分析。"},
+  {id:"i250",word:"競合分析",reading:"きょうごうぶんせき",jaDef:"競合を体系的に調べる分析。",jaEx:"競合分析の結果を経営層に提言しました。",zhDef:"竞品分析",zhEx:"把竞品分析的结果向管理层做了建议。"},
+  {id:"i251",word:"ポジショニング",reading:"ポジショニング",jaDef:"市場上での立ち位置を定めること。",jaEx:"ポジショニングを再定義する提案をしました。",zhDef:"定位",zhEx:"提出了重新定义定位的方案。"},
+  {id:"i252",word:"ブランディング",reading:"ブランディング",jaDef:"ブランド価値を作る活動。",jaEx:"ブランディング施策の効果を計測しました。",zhDef:"品牌建设",zhEx:"衡量了品牌建设动作的效果。"},
+  {id:"i253",word:"事業",reading:"じぎょう",jaDef:"組織が行う商業的な活動。",jaEx:"事業の成長フェーズに合わせて分析します。",zhDef:"业务/事业",zhEx:"配合业务的成长阶段做分析。"},
+  {id:"i254",word:"事業部",reading:"じぎょうぶ",jaDef:"事業ごとに分かれた部門。",jaEx:"複数の事業部を横断して分析しています。",zhDef:"事业部",zhEx:"横跨多个事业部进行分析。"},
+  {id:"i255",word:"戦略",reading:"せんりゃく",jaDef:"目的達成のための大きな筋道。",jaEx:"戦略を支えるデータ分析を提供しています。",zhDef:"战略",zhEx:"提供支撑战略的数据分析。"},
+  {id:"i256",word:"経営",reading:"けいえい",jaDef:"組織を運営すること。",jaEx:"経営判断に資する分析を心がけています。",zhDef:"经营",zhEx:"在意做出能服务于经营决策的分析。"},
+  {id:"i257",word:"業績",reading:"ぎょうせき",jaDef:"事業の成果。",jaEx:"業績の説明を経営層と擦り合わせます。",zhDef:"业绩",zhEx:"和管理层对齐业绩的说明。"},
+  {id:"i258",word:"顧客",reading:"こきゃく",jaDef:"商品・サービスを買う相手。",jaEx:"顧客視点で課題を整理しています。",zhDef:"客户",zhEx:"以客户视角梳理课题。"},
+  {id:"i259",word:"顧客分析",reading:"こきゃくぶんせき",jaDef:"顧客の特徴や行動を分析すること。",jaEx:"顧客分析からセグメント別の施策を立案しました。",zhDef:"客户分析",zhEx:"从客户分析中策划了分群对应的方案。"},
+  {id:"i260",word:"商品",reading:"しょうひん",jaDef:"販売する物や財。",jaEx:"商品ごとの売上動向を可視化しました。",zhDef:"商品",zhEx:"可视化了各商品的销售动向。"},
+  {id:"i261",word:"サービス",reading:"サービス",jaDef:"提供する役務や機能。",jaEx:"サービス全体の利用状況をモニタリングしています。",zhDef:"服务",zhEx:"在监控整个服务的使用情况。"},
+  {id:"i262",word:"機能",reading:"きのう",jaDef:"プロダクトが持つ役割や機能要素。",jaEx:"機能別の利用率を比較しています。",zhDef:"功能",zhEx:"对比各功能的使用率。"},
+  {id:"i263",word:"ローンチ",reading:"ローンチ",jaDef:"新製品や機能を公開すること。",jaEx:"来月のローンチに向けて準備を進めています。",zhDef:"上线/发布",zhEx:"为下个月的上线在做准备。"},
+  {id:"i264",word:"アップデート",reading:"アップデート",jaDef:"製品の更新。",jaEx:"アップデート後の利用変化を測定しました。",zhDef:"更新",zhEx:"测量了更新后的使用变化。"},
+  {id:"i265",word:"ユーザビリティ",reading:"ユーザビリティ",jaDef:"使いやすさ。",jaEx:"ユーザビリティの改善仮説を検証しました。",zhDef:"易用性",zhEx:"验证了易用性的改进假设。"},
+  {id:"i266",word:"UX",reading:"ユーエックス",jaDef:"ユーザー体験全般。",jaEx:"UX改善のためのリサーチを行いました。",zhDef:"用户体验",zhEx:"为改善 UX 做了用户研究。"},
+  {id:"i267",word:"UI",reading:"ユーアイ",jaDef:"ユーザーインターフェース。",jaEx:"UI変更後の指標を継続的に追っています。",zhDef:"用户界面",zhEx:"持续追踪 UI 变更后的指标。"},
+  {id:"i268",word:"顧客体験",reading:"こきゃくたいけん",jaDef:"顧客が受ける体験全体。",jaEx:"顧客体験を起点に施策を検討します。",zhDef:"客户体验",zhEx:"以客户体验为起点思考方案。"},
+  {id:"i269",word:"カスタマージャーニー",reading:"カスタマージャーニー",jaDef:"顧客の体験プロセス。",jaEx:"カスタマージャーニーを描いて課題を整理しました。",zhDef:"客户旅程",zhEx:"画出客户旅程并梳理了课题。"},
+  {id:"i270",word:"ペルソナ",reading:"ペルソナ",jaDef:"代表的なユーザー像。",jaEx:"ペルソナを設定してから施策を考えます。",zhDef:"用户画像",zhEx:"先设定用户画像再思考方案。"},
+  {id:"i271",word:"ユーザーインタビュー",reading:"ユーザーインタビュー",jaDef:"利用者に直接話を聞くこと。",jaEx:"ユーザーインタビューの示唆を分析に組み込みます。",zhDef:"用户访谈",zhEx:"把用户访谈的启发融入分析。"},
+  {id:"i272",word:"プロトタイプ",reading:"プロトタイプ",jaDef:"検証用の試作品。",jaEx:"プロトタイプ段階で定量検証しました。",zhDef:"原型",zhEx:"在原型阶段就做了定量验证。"},
+  {id:"i273",word:"MVP",reading:"エムブイピー",jaDef:"必要最小限の検証用プロダクト。",jaEx:"MVPで市場の反応を確かめました。",zhDef:"最小可行产品",zhEx:"用 MVP 验证了市场反应。"},
+  {id:"i274",word:"PoC",reading:"ピーオーシー",jaDef:"概念実証。実現可能性の検証。",jaEx:"PoCで効果を確認してから本番化します。",zhDef:"概念验证",zhEx:"先用 PoC 验证效果再上线。"},
+  {id:"i275",word:"仕様",reading:"しよう",jaDef:"作るものの中身や条件。",jaEx:"仕様変更の影響範囲を分析しました。",zhDef:"规格/规范",zhEx:"分析了规格变更的影响范围。"},
+  {id:"i276",word:"報連相",reading:"ほうれんそう",jaDef:"報告・連絡・相談の頭文字。",jaEx:"報連相を徹底することで連携が円滑になります。",zhDef:"报联商",zhEx:"做好报联相能让协作更顺畅。"},
+  {id:"i277",word:"段取り",reading:"だんどり",jaDef:"事前の準備や進め方の組み立て。",jaEx:"段取りを丁寧に組んでから着手します。",zhDef:"安排/筹划",zhEx:"先把节奏理清楚再动手。"},
+  {id:"i278",word:"根回し",reading:"ねまわし",jaDef:"事前に関係者と調整しておくこと。",jaEx:"重要な会議の前に根回しを行います。",zhDef:"事先沟通/打招呼",zhEx:"重要会议前先做事先沟通。"},
+  {id:"i279",word:"稟議",reading:"りんぎ",jaDef:"関係者を順に回って承認を得る手続き。",jaEx:"稟議が通ってから本格的に動きました。",zhDef:"会签审批",zhEx:"在审批通过后才正式动手。"},
+  {id:"i280",word:"承認",reading:"しょうにん",jaDef:"上位者が認めて許可すること。",jaEx:"事業部長の承認を得て進めています。",zhDef:"批准/审批",zhEx:"获得事业部长批准后推进。"},
+  {id:"i281",word:"合意形成",reading:"ごういけいせい",jaDef:"関係者の同意を作っていくこと。",jaEx:"合意形成のプロセスを丁寧に設計します。",zhDef:"达成共识",zhEx:"细致地设计达成共识的过程。"},
+  {id:"i282",word:"議事録",reading:"ぎじろく",jaDef:"会議の内容を記録した文書。",jaEx:"議事録は当日中に共有しています。",zhDef:"会议纪要",zhEx:"会议纪要当天就共享出去。"},
+  {id:"i283",word:"アジェンダ",reading:"アジェンダ",jaDef:"会議の議題や進行計画。",jaEx:"アジェンダを事前に共有しておきます。",zhDef:"议程",zhEx:"会前先把议程共享出去。"},
+  {id:"i284",word:"レビュー",reading:"レビュー",jaDef:"内容や成果物を見直す活動。",jaEx:"分析結果はピアレビューを通します。",zhDef:"评审/审阅",zhEx:"分析结果会走同侪评审。"},
+  {id:"i285",word:"フィードバック",reading:"フィードバック",jaDef:"成果や言動への評価や助言。",jaEx:"フィードバックを次のアクションに繋げます。",zhDef:"反馈",zhEx:"把反馈接入下一步的行动。"},
+  {id:"i286",word:"評価",reading:"ひょうか",jaDef:"成果や能力を判断すること。",jaEx:"評価制度の中で成果を定量化しています。",zhDef:"评估/绩效",zhEx:"在评估制度下把成果数据化。"},
+  {id:"i287",word:"マネジメント",reading:"マネジメント",jaDef:"管理・運営すること。",jaEx:"将来的にはマネジメントにも携わりたいです。",zhDef:"管理",zhEx:"未来也希望参与管理工作。"},
+  {id:"i288",word:"チーム",reading:"チーム",jaDef:"目的を共有する集団。",jaEx:"少人数のチームで密に連携しています。",zhDef:"团队",zhEx:"以小团队保持紧密协作。"},
+  {id:"i289",word:"上司",reading:"じょうし",jaDef:"自分より地位の高い人。",jaEx:"上司と週次で1on1を実施しています。",zhDef:"上级",zhEx:"和上级每周做一对一。"},
+  {id:"i290",word:"配属",reading:"はいぞく",jaDef:"特定の部署への所属を決めること。",jaEx:"入社後はデータ分析部に配属されました。",zhDef:"分配岗位",zhEx:"入职后被分配到数据分析部。"},
+  {id:"i291",word:"異動",reading:"いどう",jaDef:"部署や役職が変わること。",jaEx:"組織再編で部署が異動になりました。",zhDef:"调岗",zhEx:"由于组织调整发生了岗位调动。"},
+  {id:"i292",word:"御社",reading:"おんしゃ",jaDef:"相手の会社を指す敬語。",jaEx:"御社の事業成長に貢献したいと考えています。",zhDef:"贵公司",zhEx:"希望为贵公司的业务增长做贡献。"},
+  {id:"i293",word:"弊社",reading:"へいしゃ",jaDef:"自分の会社を謙遜して言う表現。",jaEx:"弊社では一気通貫のデータ業務を行っていました。",zhDef:"敝公司",zhEx:"在敝公司我做的是端到端的数据工作。"},
+  {id:"i294",word:"中途採用",reading:"ちゅうとさいよう",jaDef:"経験者を採用すること。",jaEx:"中途採用枠での応募になります。",zhDef:"社招",zhEx:"我是以社招渠道应聘的。"},
+  {id:"i295",word:"新卒",reading:"しんそつ",jaDef:"卒業したばかりの人。",jaEx:"新卒からデータ分析の道に進みました。",zhDef:"应届生",zhEx:"应届就进入了数据分析这条路。"},
+  {id:"i296",word:"残業",reading:"ざんぎょう",jaDef:"規定の労働時間を超えて働くこと。",jaEx:"必要な場面では残業も対応します。",zhDef:"加班",zhEx:"必要时也会加班应对。"},
+  {id:"i297",word:"リモートワーク",reading:"リモートワーク",jaDef:"出社せずに働くこと。",jaEx:"リモートワーク前提でも成果を出せます。",zhDef:"远程办公",zhEx:"在远程办公的前提下也能出成果。"},
+  {id:"i298",word:"在宅勤務",reading:"ざいたくきんむ",jaDef:"自宅で働くこと。",jaEx:"在宅勤務で集中して進めるのが得意です。",zhDef:"居家办公",zhEx:"居家办公时能保持高效。"},
+  {id:"i299",word:"ワークライフバランス",reading:"ワークライフバランス",jaDef:"仕事と生活の調和。",jaEx:"ワークライフバランスを大切にしたいと考えています。",zhDef:"工作生活平衡",zhEx:"希望能重视工作与生活的平衡。"},
+  {id:"i300",word:"志望動機",reading:"しぼうどうき",jaDef:"応募した理由。",jaEx:"志望動機を端的にお伝えします。",zhDef:"应聘动机",zhEx:"我简明地说一下应聘动机。"},
+  {id:"i301",word:"自己紹介",reading:"じこしょうかい",jaDef:"自分について紹介すること。",jaEx:"まずは自己紹介をさせていただきます。",zhDef:"自我介绍",zhEx:"首先请允许我做个自我介绍。"},
+  {id:"i302",word:"経歴",reading:"けいれき",jaDef:"これまで歩んできた職歴や学歴。",jaEx:"経歴を時系列でお話しします。",zhDef:"履历",zhEx:"我按时间顺序讲一下履历。"},
+  {id:"i303",word:"職歴",reading:"しょくれき",jaDef:"これまでの就業履歴。",jaEx:"職歴は3社、計7年になります。",zhDef:"工作经历",zhEx:"工作经历是 3 家公司,合计 7 年。"},
+  {id:"i304",word:"スキル",reading:"スキル",jaDef:"身につけた能力。",jaEx:"得意なスキルを御社で活かしたいです。",zhDef:"技能",zhEx:"希望把擅长的技能用在贵公司。"},
+  {id:"i305",word:"専門性",reading:"せんもんせい",jaDef:"特定領域での深い能力。",jaEx:"データ分析の専門性を強みにしています。",zhDef:"专业性",zhEx:"以数据分析的专业性为优势。"},
+  {id:"i306",word:"キャリア",reading:"キャリア",jaDef:"職業上の歩み。",jaEx:"日本で長くキャリアを築きたいです。",zhDef:"职业生涯",zhEx:"希望在日本长期发展职业生涯。"},
+  {id:"i307",word:"キャリアパス",reading:"キャリアパス",jaDef:"キャリアの進む道筋。",jaEx:"キャリアパスについてお伺いしてもよろしいですか。",zhDef:"职业路径",zhEx:"请问可以了解一下职业路径吗。"},
+  {id:"i308",word:"内定",reading:"ないてい",jaDef:"採用が正式に決まる前の内示。",jaEx:"前職を退職する前に内定を頂きました。",zhDef:"录用通知/offer",zhEx:"在离开前公司之前拿到了 offer。"},
+  {id:"i309",word:"年収",reading:"ねんしゅう",jaDef:"年間の収入。",jaEx:"希望年収については相談させてください。",zhDef:"年薪",zhEx:"希望年薪可以面议。"},
+  {id:"i310",word:"福利厚生",reading:"ふくりこうせい",jaDef:"会社が提供する待遇全般。",jaEx:"福利厚生についても教えていただけますか。",zhDef:"福利",zhEx:"也想了解一下福利情况。"},
+  {id:"i311",word:"踏み込む",reading:"ふみこむ",jaDef:"領域の中に深く入ること。",jaEx:"分析だけでなく実装にも踏み込んで進めました。",zhDef:"深入介入",zhEx:"不只是分析,也深入到落地实施。"},
+  {id:"i312",word:"目線合わせ",reading:"めせんあわせ",jaDef:"視点や前提を揃えること。",jaEx:"プロジェクト開始時に目線合わせを行います。",zhDef:"对齐视角",zhEx:"项目开始时先对齐视角。"},
+  {id:"i313",word:"優先順位",reading:"ゆうせんじゅんい",jaDef:"取り組む順番。",jaEx:"優先順位をつけて手を打ちます。",zhDef:"优先级",zhEx:"按优先级出手。"},
+  {id:"i314",word:"切り口",reading:"きりくち",jaDef:"分析や説明の角度。",jaEx:"複数の切り口でデータを見ます。",zhDef:"切入角度",zhEx:"用多个切入角度看数据。"},
+  {id:"i315",word:"打ち合わせ",reading:"うちあわせ",jaDef:"事前に話し合うこと。",jaEx:"事業部と打ち合わせを重ねました。",zhDef:"会议/碰头",zhEx:"和事业部多次碰头。"},
+  {id:"i316",word:"前提条件",reading:"ぜんていじょうけん",jaDef:"成立に必要な条件。",jaEx:"前提条件を明示してから議論します。",zhDef:"前提条件",zhEx:"先讲清楚前提条件再讨论。"},
+  {id:"i317",word:"見立て",reading:"みたて",jaDef:"見通しや判断。仮説に近い。",jaEx:"私の見立てでは需要は来期も伸びます。",zhDef:"判断/预估",zhEx:"我的判断是下季度需求还会增长。"},
+  {id:"i318",word:"刺さる",reading:"ささる",jaDef:"心に強く響くこと。",jaEx:"経営層に刺さる切り口で提案しました。",zhDef:"打动/戳中",zhEx:"用能打动管理层的角度做了提案。"},
+  {id:"i319",word:"効く",reading:"きく",jaDef:"効果がある。",jaEx:"どの変数が売上に効くかを特定しました。",zhDef:"起作用/有效",zhEx:"锁定了哪些变量对销售有效。"},
+  {id:"i320",word:"伴走",reading:"ばんそう",jaDef:"相手と並走して支援すること。",jaEx:"事業部に伴走しながら分析を進めます。",zhDef:"陪跑/共同推进",zhEx:"和事业部并肩推进分析。"},
+  {id:"i321",word:"裁量",reading:"さいりょう",jaDef:"自分の判断で動かせる範囲。",jaEx:"裁量の大きな環境で力を発揮できると思います。",zhDef:"自主权",zhEx:"在自主权大的环境里能更好发挥。"},
+  {id:"i322",word:"主体的",reading:"しゅたいてき",jaDef:"自ら進んで取り組む様子。",jaEx:"主体的に課題を設定して進めてきました。",zhDef:"主动/自主",zhEx:"主动设定课题并推进。"},
+  {id:"i323",word:"当事者意識",reading:"とうじしゃいしき",jaDef:"自分ごととして捉える姿勢。",jaEx:"当事者意識を持って動いています。",zhDef:"主人翁意识",zhEx:"以主人翁意识在工作。"},
+  {id:"i324",word:"地に足のついた",reading:"ちにあしのついた",jaDef:"現実的でしっかりした様子。",jaEx:"地に足のついた分析を心がけています。",zhDef:"脚踏实地",zhEx:"在意做脚踏实地的分析。"},
+  {id:"i325",word:"腰を据える",reading:"こしをすえる",jaDef:"じっくりと長く取り組むこと。",jaEx:"腰を据えてキャリアを築きたいです。",zhDef:"沉下心/扎根",zhEx:"希望沉下心来积累职业生涯。"},
+  {id:"i326",word:"地道",reading:"じみち",jaDef:"派手さはないが着実なこと。",jaEx:"地道なデータクレンジングが分析の基本です。",zhDef:"踏实/朴实",zhEx:"踏实的数据清洗是分析的基础。"},
+  {id:"i327",word:"率先",reading:"そっせん",jaDef:"自ら先頭に立つこと。",jaEx:"課題を率先して引き取りました。",zhDef:"率先/带头",zhEx:"率先承担起了课题。"},
+  {id:"i328",word:"突き止める",reading:"つきとめる",jaDef:"原因や正体を明らかにすること。",jaEx:"離脱の真因を突き止めました。",zhDef:"查明",zhEx:"查明了流失的真正原因。"},
+  {id:"i329",word:"見極める",reading:"みきわめる",jaDef:"見て見分ける、判断する。",jaEx:"効果のある施策を見極めて投資します。",zhDef:"判断/识别",zhEx:"识别出有效的方案再投入。"},
+  {id:"i330",word:"切り分ける",reading:"きりわける",jaDef:"問題を整理して分けること。",jaEx:"原因を要素ごとに切り分けて分析します。",zhDef:"区分/拆分",zhEx:"按要素切分原因再分析。"},
+  {id:"i331",word:"言語化",reading:"げんごか",jaDef:"考えや感覚を言葉にすること。",jaEx:"暗黙知を言語化して共有しています。",zhDef:"语言化/表达出来",zhEx:"把隐性知识表达出来共享。"},
+  {id:"i332",word:"見える化",reading:"みえるか",jaDef:"分かりにくいものを可視化すること。",jaEx:"進捗の見える化で会議が短くなりました。",zhDef:"可视化/透明化",zhEx:"进度可见化后会议变短了。"},
+  {id:"i333",word:"確度",reading:"かくど",jaDef:"確実さの度合い。",jaEx:"確度の高い見立てで判断しています。",zhDef:"确信度",zhEx:"以确信度高的判断为依据。"},
+  {id:"i334",word:"納得感",reading:"なっとくかん",jaDef:"納得できる感覚。",jaEx:"現場の納得感を持てる説明を心がけます。",zhDef:"信服感",zhEx:"在意做出能让一线信服的解释。"},
+  {id:"i335",word:"温度感",reading:"おんどかん",jaDef:"取り組む熱量や危機感の度合い。",jaEx:"経営層の温度感を踏まえて優先度を決めます。",zhDef:"重视程度/紧迫感",zhEx:"参考管理层的紧迫感来定优先级。"},
+  {id:"i336",word:"肌感覚",reading:"はだかんかく",jaDef:"現場で感じる直感的な感覚。",jaEx:"肌感覚をデータと突き合わせて検証します。",zhDef:"直观感受",zhEx:"把直观感受和数据对上来验证。"},
+  {id:"i337",word:"目的",reading:"もくてき",jaDef:"成し遂げたいゴール。",jaEx:"分析の目的を最初に定義します。",zhDef:"目的",zhEx:"先定义分析的目的。"},
+  {id:"i338",word:"手段",reading:"しゅだん",jaDef:"目的を達成するためのやり方。",jaEx:"技術は目的ではなく手段だと考えています。",zhDef:"手段",zhEx:"我认为技术不是目的而是手段。"},
+  {id:"i339",word:"本質",reading:"ほんしつ",jaDef:"物事の核心。",jaEx:"課題の本質を捉えてから解きにいきます。",zhDef:"本质",zhEx:"先抓住课题的本质再去解。"},
+  {id:"i340",word:"再現性",reading:"さいげんせい",jaDef:"同じ結果を再び得られること。",jaEx:"分析の再現性を担保する仕組みを作りました。",zhDef:"可复现性",zhEx:"建立了保障分析可复现的机制。"}
+];
+
+// ============ Storage keys ============
+const LS_KEY = "mlj_az_key";
+const LS_REGION = "mlj_az_region";
+const LS_VOICE = "mlj_az_voice";
+const LS_MASTERED = "mlj_mastered_v1";
+const LS_CUSTOM = "mlj_custom_v1";
+
+let azureKey = localStorage.getItem(LS_KEY) || "";
+let azureRegion = localStorage.getItem(LS_REGION) || "japaneast";
+let azureVoice = localStorage.getItem(LS_VOICE) || "ja-JP-NanamiNeural";
+
+// ============ IndexedDB audio cache ============
+const DB_NAME = "mlj-azure-tts";
+const STORE = "audio";
+let dbPromise = null;
+function openDB(){
+  if(dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+function cacheKey(text){ return azureVoice + "::" + text; }
+async function getCached(text){
+  try{
+    const db = await openDB();
+    return await new Promise(resolve=>{
+      const tx = db.transaction(STORE,"readonly");
+      const req = tx.objectStore(STORE).get(cacheKey(text));
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  }catch{ return null; }
+}
+async function setCached(text, blob){
+  try{
+    const db = await openDB();
+    await new Promise(resolve=>{
+      const tx = db.transaction(STORE,"readwrite");
+      tx.objectStore(STORE).put(blob, cacheKey(text));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }catch{}
+}
+async function clearAudioCache(){
+  try{
+    const db = await openDB();
+    await new Promise(resolve=>{
+      const tx = db.transaction(STORE,"readwrite");
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }catch{}
+}
+
+// ============ Azure TTS ============
+function escapeSsml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+}
+async function azureSynth(text){
+  if(!azureKey) throw new Error("未配置 Azure Key");
+  const ssml = `<speak version='1.0' xml:lang='ja-JP'><voice name='${azureVoice}'>${escapeSsml(text)}</voice></speak>`;
+  const res = await fetch(`https://${azureRegion}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST",
+    headers: {
+      "Ocp-Apim-Subscription-Key": azureKey,
+      "Content-Type": "application/ssml+xml",
+      "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+    },
+    body: ssml,
+  });
+  if(!res.ok){
+    let detail = "";
+    try{ detail = await res.text(); }catch{}
+    throw new Error(`Azure ${res.status} ${detail.slice(0,120)}`);
+  }
+  return await res.blob();
+}
+
+// ============ Audio playback ============
+let currentAudio = null;
+async function speak(text, btn){
+  if(!text) return;
+  if(currentAudio){ try{ currentAudio.pause(); }catch{} currentAudio = null; }
+
+  if(btn) btn.classList.add("loading");
+  let blob = await getCached(text);
+  if(!blob){
+    try{
+      blob = await azureSynth(text);
+      await setCached(text, blob);
+    }catch(e){
+      if(btn) btn.classList.remove("loading");
+      console.error(e);
+      showToast(String(e.message || e).slice(0,100));
+      return;
+    }
+  }
+  if(btn) btn.classList.remove("loading");
+  const url = URL.createObjectURL(blob);
+  const audio = new Audio(url);
+  currentAudio = audio;
+  audio.onended = () => { URL.revokeObjectURL(url); if(currentAudio === audio) currentAudio = null; };
+  audio.onerror = () => { URL.revokeObjectURL(url); };
+  try{ await audio.play(); }catch(e){ console.error(e); }
+}
+
+// ============ Vocab state ============
+function loadMastered(){ try{ return new Set(JSON.parse(localStorage.getItem(LS_MASTERED)||"[]")); }catch{ return new Set(); } }
+function saveMastered(set){ localStorage.setItem(LS_MASTERED, JSON.stringify([...set])); }
+function loadCustom(){ try{ return JSON.parse(localStorage.getItem(LS_CUSTOM)||"[]"); }catch{ return []; } }
+function saveCustom(arr){ localStorage.setItem(LS_CUSTOM, JSON.stringify(arr)); }
+
+let masteredSet = loadMastered();
+let customWords = loadCustom();
+let currentWord = null;
+let lastId = null;
+let revealed = false;
+
+function getAllWords(){ return [...INITIAL_WORDS, ...customWords]; }
+function getActiveWords(){ return getAllWords().filter(w => !masteredSet.has(w.id)); }
+function getMasteredWords(){ return getAllWords().filter(w => masteredSet.has(w.id)); }
+
+function pickNext(){
+  const pool = getActiveWords();
+  if(pool.length === 0) return null;
+  if(pool.length === 1) return pool[0];
+  let pick, g = 0;
+  do{
+    pick = pool[Math.floor(Math.random()*pool.length)];
+    g++;
+  }while(pick.id === lastId && g < 10);
+  return pick;
+}
+
+// ============ Render ============
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+const cardContentEl = document.getElementById("cardContent");
+const revealBtn = document.getElementById("revealBtn");
+const playBtn = document.getElementById("playBtn");
+const nextBtn = document.getElementById("nextBtn");
+const delBtn = document.getElementById("delBtn");
+const masteredCountEl = document.getElementById("masteredCount");
+
+function renderHidden(){
+  cardContentEl.innerHTML = `<div class="hint">点下方按钮播放<span class="num" id="poolInfo"></span></div>`;
+  updatePoolInfo();
+}
+function renderRevealed(w){
+  const showReading = w.reading && w.reading !== w.word;
+  cardContentEl.innerHTML = `
+    <div class="word-main">${escapeHtml(w.word)}</div>
+    ${showReading ? `<div class="word-reading">${escapeHtml(w.reading)}</div>` : ""}
+    <div class="divider"></div>
+    <div class="ja-def">${escapeHtml(w.jaDef)}</div>
+    <div class="ja-ex-row">
+      <div class="ja-ex">${escapeHtml(w.jaEx)}</div>
+      <button class="ex-play" id="exPlayBtn" aria-label="播放例句">▶</button>
+    </div>
+    <div class="zh-block">
+      <div class="zh-def">${escapeHtml(w.zhDef)}</div>
+      <div class="zh-ex">${escapeHtml(w.zhEx)}</div>
+    </div>`;
+  document.getElementById("exPlayBtn").addEventListener("click", e => {
+    e.stopPropagation();
+    speak(w.jaEx, e.currentTarget);
+  });
+}
+function updatePoolInfo(){
+  const pool = getActiveWords();
+  const total = getAllWords().length;
+  const el = document.getElementById("poolInfo");
+  if(el) el.textContent = `${pool.length} / ${total}`;
+}
+function updateMasteredCount(){ masteredCountEl.textContent = masteredSet.size; }
+function refreshUI(){ updateMasteredCount(); updatePoolInfo(); }
+
+function loadNewWord(autoPlay){
+  revealed = false;
+  revealBtn.textContent = "显示释义";
+  const w = pickNext();
+  currentWord = w;
+  if(!w){
+    cardContentEl.innerHTML = `<div class="hint">词库为空</div>`;
+    return;
+  }
+  lastId = w.id;
+  renderHidden();
+  if(autoPlay) speak(w.reading || w.word, playBtn);
+}
+
+// ============ Event handlers ============
+playBtn.addEventListener("click", () => {
+  if(!currentWord){ loadNewWord(true); return; }
+  speak(currentWord.reading || currentWord.word, playBtn);
+});
+revealBtn.addEventListener("click", () => {
+  if(!currentWord) return;
+  revealed = !revealed;
+  if(revealed){ renderRevealed(currentWord); revealBtn.textContent = "隐藏"; }
+  else{ renderHidden(); revealBtn.textContent = "显示释义"; }
+});
+nextBtn.addEventListener("click", () => { loadNewWord(true); });
+
+// ===== Confirm helper =====
+const confirmEl = document.getElementById("confirm");
+const confirmTitle = document.getElementById("confirmTitle");
+const confirmMsg = document.getElementById("confirmMsg");
+const confirmOk = document.getElementById("confirmOk");
+const confirmCancel = document.getElementById("confirmCancel");
+let confirmCallback = null;
+function showConfirm(title, msg, cb){
+  confirmTitle.textContent = title;
+  confirmMsg.textContent = msg;
+  confirmCallback = cb;
+  confirmEl.classList.add("open");
+}
+function closeConfirm(){ confirmEl.classList.remove("open"); confirmCallback = null; }
+confirmOk.addEventListener("click", () => { if(confirmCallback) confirmCallback(); closeConfirm(); });
+confirmCancel.addEventListener("click", closeConfirm);
+confirmEl.addEventListener("click", e => { if(e.target === confirmEl) closeConfirm(); });
+
+delBtn.addEventListener("click", () => {
+  if(!currentWord) return;
+  const w = currentWord;
+  showConfirm("移到已掌握", `「${w.word}」将从词库移除,可在"已掌握"里恢复。`, () => {
+    masteredSet.add(w.id);
+    saveMastered(masteredSet);
+    refreshUI();
+    showToast("已移到「已掌握」");
+    loadNewWord(true);
+  });
+});
+
+// ===== Toast =====
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+}
+
+// ===== Mastered modal =====
+const masteredModal = document.getElementById("masteredModal");
+const masteredList = document.getElementById("masteredList");
+document.getElementById("masteredBtn").addEventListener("click", () => {
+  renderMasteredList();
+  masteredModal.classList.add("open");
+});
+document.getElementById("masteredClose").addEventListener("click", () => {
+  masteredModal.classList.remove("open");
+});
+masteredModal.addEventListener("click", e => { if(e.target === masteredModal) masteredModal.classList.remove("open"); });
+
+function renderMasteredList(){
+  const arr = getMasteredWords();
+  if(arr.length === 0){
+    masteredList.innerHTML = `<div class="empty">还没有已掌握的词。<br>主词库右上角的「删除」会把词移到这里。</div>`;
+    return;
+  }
+  masteredList.innerHTML = `<div class="mlist">${arr.map(w => `
+    <div class="mitem">
+      <div class="mword">
+        <div class="mw">${escapeHtml(w.word)}</div>
+        <div class="mr">${escapeHtml(w.reading || "")} · ${escapeHtml(w.zhDef)}</div>
+      </div>
+      <button class="mrestore" data-id="${escapeHtml(w.id)}">恢复</button>
+    </div>`).join("")}</div>`;
+  masteredList.querySelectorAll(".mrestore").forEach(btn => {
+    btn.addEventListener("click", () => {
+      masteredSet.delete(btn.dataset.id);
+      saveMastered(masteredSet);
+      refreshUI();
+      renderMasteredList();
+      showToast("已恢复");
+    });
+  });
+}
+
+// ===== Add modal =====
+const addModal = document.getElementById("addModal");
+const addInput = document.getElementById("addInput");
+const addMsg = document.getElementById("addMsg");
+document.getElementById("addBtn").addEventListener("click", () => {
+  addMsg.innerHTML = "";
+  addModal.classList.add("open");
+});
+document.getElementById("addClose").addEventListener("click", () => addModal.classList.remove("open"));
+addModal.addEventListener("click", e => { if(e.target === addModal) addModal.classList.remove("open"); });
+document.getElementById("addCancel").addEventListener("click", () => { addInput.value = ""; addMsg.innerHTML = ""; });
+
+document.getElementById("aiPromptBlock").textContent = AI_PROMPT;
+document.getElementById("copyPrompt").addEventListener("click", async () => {
+  const btn = document.getElementById("copyPrompt");
+  try{
+    await navigator.clipboard.writeText(AI_PROMPT);
+    btn.textContent = "已复制 ✓";
+    btn.classList.add("done");
+    setTimeout(() => { btn.textContent = "复制 prompt"; btn.classList.remove("done"); }, 1500);
+  }catch{
+    showToast("复制失败,请长按选中文字");
+  }
+});
+
+function parseWords(text){
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+  const ok = [];
+  const errors = [];
+  const existingIds = new Set(getAllWords().map(w => w.id));
+  for(let i = 0; i < lines.length; i++){
+    const parts = lines[i].split("|").map(s => s.trim());
+    if(parts.length !== 6){
+      errors.push(`第 ${i+1} 行：需要 6 个字段(5 个竖线),实际 ${parts.length} 个字段`);
+      continue;
+    }
+    const [word, reading, jaDef, jaEx, zhDef, zhEx] = parts;
+    if(!word || !reading || !jaDef || !jaEx || !zhDef || !zhEx){
+      errors.push(`第 ${i+1} 行：有空字段`);
+      continue;
+    }
+    let id;
+    do{
+      id = "c-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8);
+    }while(existingIds.has(id));
+    existingIds.add(id);
+    ok.push({id, word, reading, jaDef, jaEx, zhDef, zhEx});
+  }
+  return {ok, errors};
+}
+
+document.getElementById("addSubmit").addEventListener("click", () => {
+  const text = addInput.value;
+  if(!text.trim()){ addMsg.innerHTML = `<div class="err">请先粘贴单词</div>`; return; }
+  const {ok, errors} = parseWords(text);
+  if(ok.length === 0){
+    addMsg.innerHTML = `<div class="err">${escapeHtml(errors.join("\n"))}</div>`;
+    return;
+  }
+  customWords = customWords.concat(ok);
+  saveCustom(customWords);
+  refreshUI();
+  addInput.value = "";
+  let msg = `<div class="ok">已添加 ${ok.length} 个词</div>`;
+  if(errors.length) msg += `<div class="err">跳过 ${errors.length} 行：\n${escapeHtml(errors.join("\n"))}</div>`;
+  addMsg.innerHTML = msg;
+  showToast(`已添加 ${ok.length} 个词`);
+});
+
+// ===== Settings modal =====
+const settingsModal = document.getElementById("settingsModal");
+const setKey = document.getElementById("setKey");
+const setRegion = document.getElementById("setRegion");
+document.getElementById("settingsBtn").addEventListener("click", () => {
+  setKey.value = azureKey;
+  setRegion.value = azureRegion;
+  document.querySelectorAll('input[name="setVoice"]').forEach(r => { r.checked = (r.value === azureVoice); });
+  settingsModal.classList.add("open");
+});
+document.getElementById("settingsClose").addEventListener("click", () => settingsModal.classList.remove("open"));
+settingsModal.addEventListener("click", e => { if(e.target === settingsModal) settingsModal.classList.remove("open"); });
+
+document.getElementById("setSave").addEventListener("click", () => {
+  const k = setKey.value.trim();
+  const r = setRegion.value.trim() || "japaneast";
+  const v = (document.querySelector('input[name="setVoice"]:checked')||{}).value || azureVoice;
+  if(!k){ showToast("Key 不能为空"); return; }
+  const voiceChanged = v !== azureVoice;
+  azureKey = k; azureRegion = r; azureVoice = v;
+  localStorage.setItem(LS_KEY, k);
+  localStorage.setItem(LS_REGION, r);
+  localStorage.setItem(LS_VOICE, v);
+  settingsModal.classList.remove("open");
+  showToast(voiceChanged ? "已保存（语音已切换）" : "已保存");
+});
+
+document.getElementById("clearCache").addEventListener("click", () => {
+  showConfirm("清除缓存", "清除所有已下载的音频缓存？下次播放将重新生成。", async () => {
+    await clearAudioCache();
+    showToast("缓存已清除");
+  });
+});
+
+// ===== Setup flow =====
+const setupEl = document.getElementById("setup");
+const headerEl = document.getElementById("header");
+const mainEl = document.getElementById("main");
+function showSetup(){
+  setupEl.classList.add("open");
+  headerEl.style.display = "none";
+  mainEl.style.display = "none";
+}
+function initApp(){
+  setupEl.classList.remove("open");
+  headerEl.style.display = "flex";
+  mainEl.style.display = "flex";
+  refreshUI();
+  loadNewWord(false);
+}
+document.getElementById("setupSubmit").addEventListener("click", () => {
+  const k = document.getElementById("setupKey").value.trim();
+  const r = document.getElementById("setupRegion").value.trim() || "japaneast";
+  const v = (document.querySelector('input[name="setupVoice"]:checked')||{}).value || "ja-JP-NanamiNeural";
+  if(!k){ showToast("请填入 Key"); return; }
+  azureKey = k; azureRegion = r; azureVoice = v;
+  localStorage.setItem(LS_KEY, k);
+  localStorage.setItem(LS_REGION, r);
+  localStorage.setItem(LS_VOICE, v);
+  initApp();
+});
+
+// ===== Init =====
+if(azureKey){ initApp(); } else { showSetup(); }
+</script>
+</body>
+</html>
