@@ -138,6 +138,10 @@ textarea:focus{outline:none;border-color:var(--text)}
 
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.4}}
+
+.sync-status{font-size:12px;color:var(--text3);margin-top:10px;letter-spacing:.3px;line-height:1.6}
+.sync-status.ok{color:var(--text2)}
+.sync-status.err{color:var(--text);background:var(--card-bg);padding:10px 12px;border-left:3px solid var(--text);margin-top:10px}
 </style>
 </head>
 <body>
@@ -266,6 +270,19 @@ textarea:focus{outline:none;border-color:var(--text)}
         </div>
       </div>
       <button class="btn btn-primary" id="setSave" style="width:100%;margin-top:8px">保存</button>
+
+      <div class="section-title" style="margin-top:32px">同步（GitHub Gist）</div>
+      <p class="help-text" style="margin-bottom:14px">把自定义词和已掌握列表同步到你的私有 Gist。所有设备填同一个 Gist ID 和 Token 即可跨设备共享。</p>
+      <div class="field">
+        <div class="field-label">Gist ID</div>
+        <input type="text" id="setGistId" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gist URL 最后那串十六进制">
+      </div>
+      <div class="field">
+        <div class="field-label">GitHub Token</div>
+        <input type="password" id="setGistToken" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ghp_xxxx（需 gist 权限）">
+      </div>
+      <button class="btn btn-primary" id="setSyncSave" style="width:100%">保存并同步</button>
+      <div class="sync-status" id="syncStatus"></div>
 
       <div class="section-title" style="margin-top:32px">缓存</div>
       <p class="help-text" style="margin-bottom:10px">本地已下载的音频会缓存在浏览器中（每次播放都先从缓存读取，不重复请求 Azure）。清除后下次播放会重新生成。</p>
@@ -667,6 +684,18 @@ const LS_REGION = "mlj_az_region";
 const LS_VOICE = "mlj_az_voice";
 const LS_MASTERED = "mlj_mastered_v1";
 const LS_CUSTOM = "mlj_custom_v1";
+const LS_GIST_ID = "mlj_gist_id";
+const LS_GIST_TOKEN = "mlj_gist_token";
+const LS_LOCAL_SAVED_AT = "mlj_local_saved_at";
+let gistId = localStorage.getItem(LS_GIST_ID) || "";
+let gistToken = localStorage.getItem(LS_GIST_TOKEN) || "";
+function markLocalChanged(){ localStorage.setItem(LS_LOCAL_SAVED_AT, new Date().toISOString()); }
+let pushTimer = null;
+function schedulePush(){
+  if(!gistId || !gistToken) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { pushGist().catch(e => { console.warn("push failed:", e); setSyncStatus("同步失败: " + e.message, "err"); }); }, 1500);
+}
 
 let azureKey = localStorage.getItem(LS_KEY) || "";
 let azureRegion = localStorage.getItem(LS_REGION) || "japaneast";
@@ -778,9 +807,11 @@ async function speak(text, btn){
 
 // ============ Vocab state ============
 function loadMastered(){ try{ return new Set(JSON.parse(localStorage.getItem(LS_MASTERED)||"[]")); }catch{ return new Set(); } }
-function saveMastered(set){ localStorage.setItem(LS_MASTERED, JSON.stringify([...set])); }
+function saveMasteredRaw(set){ localStorage.setItem(LS_MASTERED, JSON.stringify([...set])); }
+function saveMastered(set){ saveMasteredRaw(set); markLocalChanged(); schedulePush(); }
 function loadCustom(){ try{ return JSON.parse(localStorage.getItem(LS_CUSTOM)||"[]"); }catch{ return []; } }
-function saveCustom(arr){ localStorage.setItem(LS_CUSTOM, JSON.stringify(arr)); }
+function saveCustomRaw(arr){ localStorage.setItem(LS_CUSTOM, JSON.stringify(arr)); }
+function saveCustom(arr){ saveCustomRaw(arr); markLocalChanged(); schedulePush(); }
 
 let masteredSet = loadMastered();
 let customWords = loadCustom();
@@ -1082,8 +1113,156 @@ document.getElementById("setupSubmit").addEventListener("click", () => {
   initApp();
 });
 
+// ===== Gist Sync =====
+const SYNC_FILE = "mlj-sync.json";
+
+function setSyncStatus(msg, cls){
+  const el = document.getElementById("syncStatus");
+  if(!el) return;
+  el.textContent = msg;
+  el.className = "sync-status" + (cls ? " " + cls : "");
+}
+function formatTime(d){
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+
+async function fetchGist(){
+  const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+    headers: { "Authorization": `token ${gistToken}`, "Accept": "application/vnd.github+json" }
+  });
+  if(!res.ok){
+    const txt = await res.text().catch(()=>"");
+    throw new Error(`Gist ${res.status} ${txt.slice(0,80)}`);
+  }
+  const data = await res.json();
+  const file = data.files && data.files[SYNC_FILE];
+  if(!file || !file.content) return null;
+  try{ return JSON.parse(file.content); }catch{ return null; }
+}
+
+async function pushGist(){
+  if(!gistId || !gistToken) return;
+  const savedAt = localStorage.getItem(LS_LOCAL_SAVED_AT) || new Date().toISOString();
+  const payload = {
+    custom: loadCustom(),
+    mastered: [...loadMastered()],
+    savedAt: savedAt
+  };
+  const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+    method: "PATCH",
+    headers: {
+      "Authorization": `token ${gistToken}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ files: { [SYNC_FILE]: { content: JSON.stringify(payload, null, 2) } } })
+  });
+  if(!res.ok){
+    const txt = await res.text().catch(()=>"");
+    throw new Error(`Push ${res.status} ${txt.slice(0,80)}`);
+  }
+  setSyncStatus(`已同步 ${formatTime(new Date())}`, "ok");
+}
+
+async function syncOnLoad(){
+  if(!gistId || !gistToken) return;
+  setSyncStatus("正在同步...", "");
+  try{
+    const remote = await fetchGist();
+    if(!remote){
+      if(loadCustom().length > 0 || loadMastered().size > 0){
+        markLocalChanged();
+        await pushGist();
+      } else {
+        setSyncStatus("已连接（云端为空）", "ok");
+      }
+      return;
+    }
+    const localSavedAt = localStorage.getItem(LS_LOCAL_SAVED_AT) || "";
+    if((remote.savedAt || "") > localSavedAt){
+      saveCustomRaw(remote.custom || []);
+      saveMasteredRaw(new Set(remote.mastered || []));
+      localStorage.setItem(LS_LOCAL_SAVED_AT, remote.savedAt);
+      masteredSet = loadMastered();
+      customWords = loadCustom();
+      refreshUI();
+      loadNewWord(false);
+      setSyncStatus(`已同步 ${formatTime(new Date(remote.savedAt))}（拉取云端）`, "ok");
+    } else if ((remote.savedAt || "") < localSavedAt){
+      await pushGist();
+    } else {
+      setSyncStatus(`已同步 ${formatTime(new Date(remote.savedAt || Date.now()))}`, "ok");
+    }
+  }catch(e){
+    setSyncStatus("同步失败: " + e.message, "err");
+    console.error(e);
+  }
+}
+
+async function syncOnConfigure(){
+  if(!gistId || !gistToken){ setSyncStatus("Gist ID 和 Token 都要填", "err"); return; }
+  setSyncStatus("连接中...", "");
+  try{
+    const remote = await fetchGist();
+    if(!remote){
+      markLocalChanged();
+      await pushGist();
+      setSyncStatus(`已同步 ${formatTime(new Date())}（首次推送本地数据）`, "ok");
+      return;
+    }
+    const localCustom = loadCustom();
+    const localMastered = loadMastered();
+    const remoteCustom = remote.custom || [];
+    const remoteMastered = remote.mastered || [];
+    const customMap = new Map();
+    for(const w of remoteCustom) customMap.set(w.id, w);
+    for(const w of localCustom) customMap.set(w.id, w);
+    const mergedCustom = [...customMap.values()];
+    const mergedMastered = new Set([...localMastered, ...remoteMastered]);
+    saveCustomRaw(mergedCustom);
+    saveMasteredRaw(mergedMastered);
+    customWords = mergedCustom;
+    masteredSet = mergedMastered;
+    markLocalChanged();
+    await pushGist();
+    refreshUI();
+    loadNewWord(false);
+    setSyncStatus(`已同步 ${formatTime(new Date())}（已合并本地 + 云端）`, "ok");
+  }catch(e){
+    setSyncStatus("同步失败: " + e.message, "err");
+    console.error(e);
+  }
+}
+
+document.getElementById("setSyncSave").addEventListener("click", () => {
+  const id = document.getElementById("setGistId").value.trim();
+  const tok = document.getElementById("setGistToken").value.trim();
+  if(!id || !tok){ setSyncStatus("Gist ID 和 Token 都要填", "err"); return; }
+  gistId = id; gistToken = tok;
+  localStorage.setItem(LS_GIST_ID, id);
+  localStorage.setItem(LS_GIST_TOKEN, tok);
+  syncOnConfigure();
+});
+
+// Pre-fill sync fields when opening settings
+const origSettingsBtnEl = document.getElementById("settingsBtn");
+origSettingsBtnEl.addEventListener("click", () => {
+  document.getElementById("setGistId").value = gistId || "";
+  document.getElementById("setGistToken").value = gistToken || "";
+  if(gistId && gistToken){
+    setSyncStatus("已配置同步（关闭此窗口后会自动推送变更）", "ok");
+  } else {
+    setSyncStatus("", "");
+  }
+});
+
 // ===== Init =====
-if(azureKey){ initApp(); } else { showSetup(); }
+if(azureKey){
+  initApp();
+  syncOnLoad();
+} else {
+  showSetup();
+}
 </script>
 </body>
 </html>
